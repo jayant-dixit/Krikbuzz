@@ -10,6 +10,7 @@ import {
   listChatMessages,
   postChatMessage,
 } from '../controllers/chatController.js';
+import { askMatch, askMatchSchema } from '../controllers/askController.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 
@@ -29,5 +30,6 @@ router.get('/:id/leaderboard', getLeaderboard);
 
 router.get('/:id/chat', listChatMessages);
 router.post('/:id/chat', authenticate, validate(createChatSchema), postChatMessage);
+router.post('/:id/ask', validate(askMatchSchema), askMatch);
 
 export default router;

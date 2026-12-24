@@ -23,6 +23,9 @@ export const useMatchStore = create((set) => ({
   balls: [],
   chatMessages: [],
   leaderboard: [],
+  commentaries: {},
+  voiceEnabled: false,
+  commentaryLanguage: 'en',
   lastSeq: 0,
   connectionStatus: 'disconnected',
 
@@ -33,6 +36,23 @@ export const useMatchStore = create((set) => ({
     }),
 
   setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
+
+  setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled }),
+  setCommentaryLanguage: (commentaryLanguage) => set({ commentaryLanguage }),
+
+  applyCommentaryReady: (event) =>
+    set((state) => ({
+      commentaries: {
+        ...state.commentaries,
+        [`${event.ballSeq}:${event.language}`]: {
+          ballSeq: event.ballSeq,
+          language: event.language,
+          text: event.text,
+          audioUrl: event.audioUrl,
+          status: event.status,
+        },
+      },
+    })),
 
   setChatMessages: (chatMessages) => set({ chatMessages }),
 

@@ -9,6 +9,8 @@ import PredictionsPanel from './components/PredictionsPanel.jsx';
 import LeaderboardPanel from './components/LeaderboardPanel.jsx';
 import ChatPanel from './components/ChatPanel.jsx';
 import AuthModal from './components/AuthModal.jsx';
+import VoiceControls from './components/VoiceControls.jsx';
+import AskMatchPanel from './components/AskMatchPanel.jsx';
 
 export default function App() {
   useMatchSocket('demo');
@@ -39,6 +41,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <VoiceControls />
             {user ? (
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200">
@@ -77,6 +80,7 @@ export default function App() {
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className="space-y-5 lg:col-span-2">
+            <AskMatchPanel matchId="demo" />
             <BallFeed balls={balls} />
           </div>
           <div className="space-y-5">

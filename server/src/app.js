@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -24,6 +25,7 @@ export function createApp() {
     app.use(morgan('dev'));
   }
 
+  app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
   app.use('/api', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/matches', matchRoutes);

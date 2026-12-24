@@ -17,6 +17,7 @@ export function useMatchSocket(matchId = 'demo') {
   const setChatMessages = useMatchStore((s) => s.setChatMessages);
   const appendChatMessage = useMatchStore((s) => s.appendChatMessage);
   const setLeaderboard = useMatchStore((s) => s.setLeaderboard);
+  const applyCommentaryReady = useMatchStore((s) => s.applyCommentaryReady);
 
   useEffect(() => {
     unmountedRef.current = false;
@@ -73,6 +74,8 @@ export function useMatchSocket(matchId = 'demo') {
             appendChatMessage(event.message);
           } else if (event.type === 'leaderboard_update' && event.leaderboard) {
             setLeaderboard(event.leaderboard);
+          } else if (event.type === 'commentary_ready') {
+            applyCommentaryReady(event);
           }
         } catch {
           // Ignore malformed frames
@@ -109,5 +112,6 @@ export function useMatchSocket(matchId = 'demo') {
     setChatMessages,
     appendChatMessage,
     setLeaderboard,
+    applyCommentaryReady,
   ]);
 }

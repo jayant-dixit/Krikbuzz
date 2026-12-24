@@ -6,6 +6,7 @@ import { prisma } from './config/prisma.js';
 import { WebSocketHub } from './websocket/wsHub.js';
 import { BallSimulator } from './simulator/ballSimulator.js';
 import { getMatchLeaderboard, scoreOverPredictions } from './services/predictionService.js';
+import { enqueueCommentaryJob } from './workers/commentaryWorker.js';
 
 const app = createApp();
 const server = http.createServer(app);
@@ -13,6 +14,14 @@ const wsHub = new WebSocketHub(server);
 
 const onBallPersisted = async ({ ball, match }) => {
   await wsHub.broadcastBall({ ball, match });
+
+  // Async AI commentary & TTS worker (never blocks scoreboard)
+  enqueueCommentaryJob({
+    ball,
+    match,
+    wsHub,
+    languages: ['en', 'hi', 'hinglish'],
+  });
 
   if (ball.isLegal && match.legalBalls > 0 && match.legalBalls % 6 === 0) {
     try {

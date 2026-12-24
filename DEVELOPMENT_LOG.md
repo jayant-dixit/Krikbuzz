@@ -30,3 +30,13 @@
 - Implemented `chatController.js` (`GET/POST /api/matches/:id/chat`) with realtime `chat` WebSocket broadcasting.
 - Built frontend `useAuthStore`, `AuthModal`, `PredictionsPanel`, `LeaderboardPanel`, and `ChatPanel` in `client/`.
 - Verified with `server/tests/day3.test.js` (18/18 total Vitest tests passing).
+
+## Day 4 — AI Commentary, Voice Commentary and Ask the Match
+
+### Completed Tasks
+- Built modular `aiProvider.js` supporting Google Gemini text commentary, Gemini TTS audio synthesis, and grounded answer formatting with deterministic fact-only fallbacks.
+- Built `storageService.js` supporting Cloudinary upload with local `/uploads/audio/` static fallback.
+- Built asynchronous `commentaryWorker.js` (`en`, `hi`, `hinglish`) with `(matchId, ballSeq, language)` deduplication and `commentary_ready` WebSocket events.
+- Built PostgreSQL-grounded `askMatchService.js` and `POST /api/matches/:id/ask` with strict anti-hallucination refusal (`"I don't have enough match data to answer that question accurately."`).
+- Integrated `VoiceControls.jsx` (user-enabled autoplay, non-overlapping audio queue, language selector) and `AskMatchPanel.jsx` (quick chips, typed input, browser SpeechRecognition mic).
+- Verified with `server/tests/day4.test.js` (21/21 total Vitest tests passing).

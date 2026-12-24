@@ -101,7 +101,7 @@ npm test
 - [x] Day 1: Backend foundation, PostgreSQL + Prisma schema, migrations, JWT auth, RBAC, seed, API tests
 - [x] Day 2: Ball simulator, leader election, native WebSocket `/ws`, reconnect replay, frontend live scoreboard
 - [x] Day 3: Over predictions, leaderboard, moderated fan chat, Redis rate limiting
-- [ ] Day 4: Async AI text commentary, Gemini TTS voice commentary, grounded Ask the Match
+- [x] Day 4: Async AI text commentary, Gemini TTS voice commentary, grounded Ask the Match
 - [ ] Day 5: Polished responsive UI, 50-client WS load test, full test suite, public deployment
 
 ---
