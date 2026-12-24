@@ -40,3 +40,23 @@ export async function getMatchBalls(req, res, next) {
     next(err);
   }
 }
+
+export async function simulateNextBall(req, res, next) {
+  try {
+    const { id } = req.params;
+    const match = await prisma.match.findUnique({ where: { id } });
+    if (!match) {
+      throw new AppError(`Match "${id}" not found`, 404);
+    }
+
+    const simulatorFactory = req.app.get('simulateMatchBall');
+    if (!simulatorFactory) {
+      throw new AppError('Simulator is not initialized', 503);
+    }
+
+    const result = await simulatorFactory(id);
+    res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
