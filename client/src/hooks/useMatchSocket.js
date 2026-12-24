@@ -14,17 +14,32 @@ export function useMatchSocket(matchId = 'demo') {
   const setConnectionStatus = useMatchStore((s) => s.setConnectionStatus);
   const applyBallEvent = useMatchStore((s) => s.applyBallEvent);
   const applySyncEvent = useMatchStore((s) => s.applySyncEvent);
+  const setChatMessages = useMatchStore((s) => s.setChatMessages);
+  const appendChatMessage = useMatchStore((s) => s.appendChatMessage);
+  const setLeaderboard = useMatchStore((s) => s.setLeaderboard);
 
   useEffect(() => {
     unmountedRef.current = false;
 
     async function bootstrapMatch() {
       try {
-        const res = await fetch(`${API_URL}/api/matches`);
-        if (res.ok) {
-          const data = await res.json();
+        const [matchesRes, chatRes, lbRes] = await Promise.all([
+          fetch(`${API_URL}/api/matches`),
+          fetch(`${API_URL}/api/matches/${encodeURIComponent(matchId)}/chat`),
+          fetch(`${API_URL}/api/matches/${encodeURIComponent(matchId)}/leaderboard`),
+        ]);
+        if (matchesRes.ok) {
+          const data = await matchesRes.json();
           const found = data.matches?.find((m) => m.id === matchId);
           if (found) initMatch(matchId, found);
+        }
+        if (chatRes.ok) {
+          const chatData = await chatRes.json();
+          setChatMessages(chatData.messages || []);
+        }
+        if (lbRes.ok) {
+          const lbData = await lbRes.json();
+          setLeaderboard(lbData.leaderboard || []);
         }
       } catch {
         // WebSocket sync will also hydrate match state
@@ -54,6 +69,10 @@ export function useMatchSocket(matchId = 'demo') {
             applyBallEvent(matchId, event);
           } else if (event.type === 'sync') {
             applySyncEvent(event);
+          } else if (event.type === 'chat' && event.message) {
+            appendChatMessage(event.message);
+          } else if (event.type === 'leaderboard_update' && event.leaderboard) {
+            setLeaderboard(event.leaderboard);
           }
         } catch {
           // Ignore malformed frames
@@ -81,5 +100,14 @@ export function useMatchSocket(matchId = 'demo') {
       if (wsRef.current) wsRef.current.close();
       setConnectionStatus('disconnected');
     };
-  }, [matchId, initMatch, setConnectionStatus, applyBallEvent, applySyncEvent]);
+  }, [
+    matchId,
+    initMatch,
+    setConnectionStatus,
+    applyBallEvent,
+    applySyncEvent,
+    setChatMessages,
+    appendChatMessage,
+    setLeaderboard,
+  ]);
 }

@@ -21,6 +21,8 @@ function saveStoredSeq(matchId, seq) {
 export const useMatchStore = create((set) => ({
   match: null,
   balls: [],
+  chatMessages: [],
+  leaderboard: [],
   lastSeq: 0,
   connectionStatus: 'disconnected',
 
@@ -31,6 +33,16 @@ export const useMatchStore = create((set) => ({
     }),
 
   setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
+
+  setChatMessages: (chatMessages) => set({ chatMessages }),
+
+  appendChatMessage: (message) =>
+    set((state) => {
+      if (state.chatMessages.some((m) => m.id === message.id)) return state;
+      return { chatMessages: [...state.chatMessages, message].slice(-80) };
+    }),
+
+  setLeaderboard: (leaderboard) => set({ leaderboard }),
 
   applyBallEvent: (matchId, event) =>
     set((state) => {

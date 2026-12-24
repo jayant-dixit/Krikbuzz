@@ -21,3 +21,12 @@
 - Built `WebSocketHub` (`server/src/websocket/wsHub.js`) at `/ws?matchId=<id>&since=<seq>` implementing subscribe-first + buffer + PostgreSQL replay + deduplicated flush + heartbeats + slow-client protection + Redis Pub/Sub.
 - Integrated frontend `useMatchSocket` hook, Zustand `useMatchStore`, `Scoreboard`, and `BallFeed`.
 - Verified with `server/tests/day2.test.js` (12/12 Vitest tests passing) and `tests/ws-load-test.js` (50 simultaneous clients, 0 failures, max latency 11ms).
+
+## Day 3 — Predictions, Leaderboard and Fan Chat
+
+### Completed Tasks
+- Implemented `predictionService.js` and `predictionController.js` (`POST /api/matches/:id/predictions`, `GET /api/matches/:id/leaderboard`) with over-lock validation, unique constraint enforcement, and transactional over-completion scoring (10/3/0 pts).
+- Implemented `rateLimitService.js` (Redis-backed 5 messages per 10 seconds per user -> HTTP 429) and `moderationService.js` (Gemini moderation with documented deterministic fallback -> HTTP 422 for abusive content without storing or broadcasting).
+- Implemented `chatController.js` (`GET/POST /api/matches/:id/chat`) with realtime `chat` WebSocket broadcasting.
+- Built frontend `useAuthStore`, `AuthModal`, `PredictionsPanel`, `LeaderboardPanel`, and `ChatPanel` in `client/`.
+- Verified with `server/tests/day3.test.js` (18/18 total Vitest tests passing).

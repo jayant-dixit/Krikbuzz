@@ -5,6 +5,7 @@ import { logger } from './config/logger.js';
 import { prisma } from './config/prisma.js';
 import { WebSocketHub } from './websocket/wsHub.js';
 import { BallSimulator } from './simulator/ballSimulator.js';
+import { getMatchLeaderboard, scoreOverPredictions } from './services/predictionService.js';
 
 const app = createApp();
 const server = http.createServer(app);
@@ -12,6 +13,29 @@ const wsHub = new WebSocketHub(server);
 
 const onBallPersisted = async ({ ball, match }) => {
   await wsHub.broadcastBall({ ball, match });
+
+  if (ball.isLegal && match.legalBalls > 0 && match.legalBalls % 6 === 0) {
+    try {
+      const scored = await scoreOverPredictions(ball.matchId, ball.innings, ball.overNumber);
+      if (scored.scoredCount > 0) {
+        const leaderboard = await getMatchLeaderboard(ball.matchId);
+        await wsHub.publishEvent(ball.matchId, {
+          type: 'leaderboard_update',
+          innings: ball.innings,
+          over: ball.overNumber,
+          actualBucket: scored.actualBucket,
+          overRuns: scored.overRuns,
+          leaderboard,
+        });
+      }
+    } catch (err) {
+      logger.error('Failed to score over predictions', {
+        matchId: ball.matchId,
+        over: ball.overNumber,
+        error: err.message,
+      });
+    }
+  }
 };
 
 const demoSimulator = new BallSimulator({
