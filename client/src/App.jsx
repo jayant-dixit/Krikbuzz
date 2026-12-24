@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, Trophy, User } from 'lucide-react';
+import { Bot, LogOut, MessageSquare, Radio, Target, Trophy, User } from 'lucide-react';
 import { useMatchSocket } from './hooks/useMatchSocket.js';
 import { useMatchStore } from './store/useMatchStore.js';
 import { useAuthStore } from './store/useAuthStore.js';
@@ -11,10 +11,19 @@ import ChatPanel from './components/ChatPanel.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import VoiceControls from './components/VoiceControls.jsx';
 import AskMatchPanel from './components/AskMatchPanel.jsx';
+import AdminControls from './components/AdminControls.jsx';
+
+const MOBILE_TABS = [
+  { id: 'feed', label: 'Feed', icon: Radio },
+  { id: 'predict', label: 'Predict', icon: Target },
+  { id: 'chat', label: 'Chat', icon: MessageSquare },
+  { id: 'ask', label: 'Ask AI', icon: Bot },
+];
 
 export default function App() {
   useMatchSocket('demo');
   const [authOpen, setAuthOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState('feed');
 
   const match = useMatchStore((s) => s.match);
   const balls = useMatchStore((s) => s.balls);
@@ -27,9 +36,9 @@ export default function App() {
   const logout = useAuthStore((s) => s.logout);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50">
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
+    <div className="min-h-screen bg-slate-950 pb-20 text-slate-50 lg:pb-8">
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
               <Trophy className="h-5 w-5" />
@@ -46,7 +55,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200">
                   <User className="h-3.5 w-3.5 text-emerald-400" />
-                  {user.name}
+                  <span className="hidden sm:inline">{user.name}</span>
                 </span>
                 <button
                   type="button"
@@ -78,7 +87,10 @@ export default function App() {
           lastSeq={lastSeq}
         />
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <AdminControls matchId="demo" />
+
+        {/* Desktop 2-column dashboard */}
+        <div className="hidden grid-cols-3 gap-5 lg:grid">
           <div className="space-y-5 lg:col-span-2">
             <AskMatchPanel matchId="demo" />
             <BallFeed balls={balls} />
@@ -97,7 +109,52 @@ export default function App() {
             />
           </div>
         </div>
+
+        {/* Mobile single-panel view */}
+        <div className="space-y-5 lg:hidden">
+          {mobileTab === 'feed' && <BallFeed balls={balls} />}
+          {mobileTab === 'predict' && (
+            <>
+              <PredictionsPanel
+                matchId="demo"
+                match={match}
+                onRequireAuth={() => setAuthOpen(true)}
+              />
+              <LeaderboardPanel leaderboard={leaderboard} />
+            </>
+          )}
+          {mobileTab === 'chat' && (
+            <ChatPanel
+              matchId="demo"
+              messages={chatMessages}
+              onRequireAuth={() => setAuthOpen(true)}
+            />
+          )}
+          {mobileTab === 'ask' && <AskMatchPanel matchId="demo" />}
+        </div>
       </main>
+
+      {/* Mobile bottom navigation */}
+      <nav
+        aria-label="Mobile match sections"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-950/95 backdrop-blur lg:hidden"
+      >
+        <div className="grid grid-cols-4">
+          {MOBILE_TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setMobileTab(id)}
+              className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+                mobileTab === id ? 'text-emerald-400' : 'text-slate-400'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </nav>
 
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </div>

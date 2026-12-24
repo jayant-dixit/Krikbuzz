@@ -40,3 +40,11 @@
 - Built PostgreSQL-grounded `askMatchService.js` and `POST /api/matches/:id/ask` with strict anti-hallucination refusal (`"I don't have enough match data to answer that question accurately."`).
 - Integrated `VoiceControls.jsx` (user-enabled autoplay, non-overlapping audio queue, language selector) and `AskMatchPanel.jsx` (quick chips, typed input, browser SpeechRecognition mic).
 - Verified with `server/tests/day4.test.js` (21/21 total Vitest tests passing).
+
+## Day 5 — Frontend Completion, Testing and Deployment
+
+### Completed Tasks
+- Added `AdminControls.jsx` (admin-only ball simulation trigger) and mobile-first bottom navigation tabs in `App.jsx`.
+- Added deployment configurations: `client/vercel.json` and `server/railway.json`.
+- Completed `README.md` (API docs, WS contract, AI usage log, demo logins, Windows PowerShell setup, known limitations) and `ARCHITECTURE.md` (replay algorithm, Redis usage, scaling to 100,000 fans).
+- Verified full Vitest suite (`21/21` passing), 50-client WebSocket load test (`0` failures), and production Vite build (`client/dist`).
