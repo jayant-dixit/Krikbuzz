@@ -13,7 +13,7 @@ export default function LeaderboardPanel({ leaderboard }) {
   const currentUser = useAuthStore((s) => s.user);
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-[#1A1D21] p-5 shadow-xl">
+    <section className="glass-card rounded-2xl p-5">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white">Leaderboard</h3>
         <span className="text-[11px] text-zinc-400">{leaderboard.length} players</span>

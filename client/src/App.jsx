@@ -37,7 +37,16 @@ export default function App() {
   const logout = useAuthStore((s) => s.logout);
 
   return (
-    <div className="min-h-screen bg-[#0E1012] pb-24 text-[#F3F4F6] lg:pb-10">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#0E1012] pb-24 text-[#F3F4F6] lg:pb-10">
+      {/* Subtle ambient glow so glassmorphism cards have depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-emerald-500/[0.08] blur-[120px]" />
+        <div className="absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-sky-500/[0.06] blur-[120px]" />
+      </div>
+
       {/* Top App Bar */}
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0E1012]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">

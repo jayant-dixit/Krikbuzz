@@ -54,7 +54,7 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
 
       {/* Overlapping Score Card */}
       <div className="-mt-10 relative px-4 pb-5 sm:px-6">
-        <div className="rounded-2xl border border-white/[0.06] bg-[#16191D] p-4 shadow-xl sm:p-5">
+        <div className="glass-card rounded-2xl p-4 sm:p-5">
           {match ? (
             <>
               <div className="flex justify-center">
@@ -120,7 +120,7 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
               </div>
 
               {/* Recent Balls Inset Box */}
-              <div className="mt-4 rounded-xl bg-[#22262C] px-4 py-3">
+              <div className="glass-inset mt-4 rounded-xl px-4 py-3">
                 <p className="mb-2.5 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                   Recent Balls
                 </p>

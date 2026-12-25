@@ -23,7 +23,7 @@ export default function AuthModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl border border-white/[0.08] bg-[#1A1D21] p-6 shadow-2xl">
+      <div className="glass-card w-full max-w-md rounded-3xl p-6">
         <div className="flex items-center justify-between border-b border-white/[0.06] pb-3.5">
           <h2 className="text-base font-bold text-white">
             {mode === 'login' ? 'Sign In to Krikbuzz Live' : 'Create Fan Account'}

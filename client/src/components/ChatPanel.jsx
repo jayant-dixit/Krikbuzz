@@ -40,7 +40,7 @@ export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth })
   }
 
   return (
-    <section className="flex flex-col rounded-2xl border border-white/[0.06] bg-[#1A1D21] p-5 shadow-xl">
+    <section className="glass-card flex flex-col rounded-2xl p-5">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white">Fan Chat</h3>
         <span className="inline-flex items-center gap-1 text-[11px] text-[#4ADE80]">
@@ -49,7 +49,7 @@ export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth })
         </span>
       </div>
 
-      <div className="h-56 space-y-2 overflow-y-auto rounded-xl bg-[#16191D] p-3 border border-white/[0.04]">
+      <div className="glass-inset h-56 space-y-2 overflow-y-auto rounded-xl p-3">
         {messages.length === 0 ? (
           <p className="py-16 text-center text-xs text-zinc-500">
             No messages yet. Start the match banter!

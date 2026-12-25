@@ -6,7 +6,7 @@ export default function BallFeed({ balls }) {
   const language = useMatchStore((s) => s.commentaryLanguage);
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-[#1A1D21] p-5 shadow-xl">
+    <section className="glass-card rounded-2xl p-5">
       <div className="mb-3.5 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white">Ball-by-Ball Commentary</h3>
         <span className="text-xs text-zinc-400 tabular-nums">{balls.length} balls</span>
@@ -29,7 +29,7 @@ export default function BallFeed({ balls }) {
             return (
               <li
                 key={ball.seq}
-                className="flex items-start gap-3 rounded-xl bg-[#16191D] p-3.5 border border-white/[0.04]"
+                className="glass-inset flex items-start gap-3 rounded-xl p-3.5"
               >
                 <span
                   className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold tabular-nums ${badge.tone}`}

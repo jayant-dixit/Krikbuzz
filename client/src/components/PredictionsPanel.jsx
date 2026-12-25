@@ -53,7 +53,7 @@ export default function PredictionsPanel({ matchId = 'demo', match, onRequireAut
   }
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-[#1A1D21] p-5 shadow-xl">
+    <section className="glass-card rounded-2xl p-5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-white">
           Your Prediction - Over {nextOpenOver + 1}

@@ -58,7 +58,7 @@ export default function AskMatchPanel({ matchId = 'demo' }) {
   }
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-[#1A1D21] p-5 shadow-xl">
+    <section className="glass-card rounded-2xl p-5">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
           <Sparkles className="h-4 w-4 text-[#22C55E]" />
