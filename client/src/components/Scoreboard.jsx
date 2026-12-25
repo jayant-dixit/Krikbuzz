@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Radio } from 'lucide-react';
 import { calculateRunRate, formatOvers, getBallBadge, getTeamBadge } from '../utils/cricket.js';
 import TeamFlag from './TeamFlag.jsx';
@@ -8,21 +10,47 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
   const teamB = getTeamBadge(match?.teamB);
   const latestBall = balls[0];
 
-  // Show only deliveries from the current over & innings, left-to-right, resetting on each new over
+  const [displayOver, setDisplayOver] = useState(match?.currentOver ?? 0);
+  const [displayInnings, setDisplayInnings] = useState(match?.currentInnings ?? 1);
+  const [showNewOverBanner, setShowNewOverBanner] = useState(false);
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    if (!match) return;
+
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      setDisplayOver(match.currentOver);
+      setDisplayInnings(match.currentInnings);
+      return;
+    }
+
+    if (match.currentOver !== displayOver || match.currentInnings !== displayInnings) {
+      // Wait 1.6s so user sees the 6th ball score before switching overs
+      const holdTimer = setTimeout(() => {
+        setDisplayOver(match.currentOver);
+        setDisplayInnings(match.currentInnings);
+        setShowNewOverBanner(true);
+
+        const bannerTimer = setTimeout(() => {
+          setShowNewOverBanner(false);
+        }, 900);
+
+        return () => clearTimeout(bannerTimer);
+      }, 1600);
+
+      return () => clearTimeout(holdTimer);
+    }
+  }, [match, displayOver, displayInnings]);
+
   const currentOverBalls = match
     ? balls
-        .filter(
-          (b) =>
-            b.innings === match.currentInnings &&
-            b.overNumber === match.currentOver
-        )
+        .filter((b) => b.innings === displayInnings && b.overNumber === displayOver)
         .sort((a, b) => a.seq - b.seq)
     : [];
 
-  const emptySlotsCount = Math.max(
-    0,
-    6 - currentOverBalls.filter((b) => b.isLegal).length
-  );
+  const legalCount = currentOverBalls.filter((b) => b.isLegal).length;
+  const emptySlotsCount = Math.max(0, 6 - legalCount);
 
   return (
     <section className="overflow-hidden rounded-3xl border border-white/[0.06] bg-[#1A1D21] shadow-2xl">
@@ -121,31 +149,75 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
                 </div>
               )}
 
-              {/* Current Over 6-Ball Progress Strip */}
-              <div className="glass-inset mt-3 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5">
-                <span className="shrink-0 text-[11px] font-medium text-zinc-400">
-                  Over {match.currentOver + 1}
-                </span>
-                <div className="flex flex-wrap items-center justify-end gap-1.5">
-                  {currentOverBalls.map((b) => {
-                    const badge = getBallBadge(b);
-                    return (
-                      <span
-                        key={b.seq}
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold tabular-nums ${badge.tone}`}
+              {/* Current Over 6-Ball Progress Strip with Over Transition */}
+              <div className="glass-inset mt-3 min-h-[46px] overflow-hidden rounded-xl px-3.5 py-2">
+                <AnimatePresence mode="wait">
+                  {showNewOverBanner ? (
+                    <motion.div
+                      key={`banner-${displayOver}`}
+                      initial={{ opacity: 0, scale: 0.9, x: 40 }}
+                      animate={{ opacity: 1, scale: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -60 }}
+                      transition={{ duration: 0.35, ease: 'easeOut' }}
+                      className="flex h-7 items-center justify-center gap-2 text-xs font-bold tracking-wide text-[#4ADE80]"
+                    >
+                      <span className="h-2 w-2 rounded-full bg-[#22C55E] animate-ping" />
+                      Over {displayOver + 1} Starting...
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key={`strip-${displayOver}`}
+                      initial={{ opacity: 0, x: 24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <motion.span
+                        layout
+                        className="shrink-0 text-[11px] font-semibold text-zinc-300"
                       >
-                        {badge.label}
-                      </span>
-                    );
-                  })}
-                  {Array.from({ length: emptySlotsCount }).map((_, idx) => (
-                    <span
-                      key={`empty-${idx}`}
-                      aria-hidden="true"
-                      className="inline-flex h-7 w-7 rounded-full border border-dashed border-white/15 bg-white/[0.02]"
-                    />
-                  ))}
-                </div>
+                        Over {displayOver + 1}
+                      </motion.span>
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        {currentOverBalls.map((b) => {
+                          const badge = getBallBadge(b);
+                          const isLatest = b.seq === latestBall?.seq;
+                          return (
+                            <motion.span
+                              key={b.seq}
+                              initial={{ scale: 0.5, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+                              className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold tabular-nums ${badge.tone} ${
+                                isLatest ? 'ring-2 ring-white/50 shadow-sm' : ''
+                              }`}
+                            >
+                              {badge.label}
+                            </motion.span>
+                          );
+                        })}
+                        {Array.from({ length: emptySlotsCount }).map((_, idx) => {
+                          const isNextActive = idx === 0;
+                          return (
+                            <span
+                              key={`empty-${idx}`}
+                              aria-label={isNextActive ? 'Current delivery' : undefined}
+                              className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition ${
+                                isNextActive
+                                  ? 'border-[#22C55E] bg-[#22C55E]/15 shadow-[0_0_10px_rgba(34,197,94,0.35)] animate-pulse'
+                                  : 'border-dashed border-white/15 bg-white/[0.02]'
+                              }`}
+                            >
+                              {isNextActive && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </>
           ) : (
