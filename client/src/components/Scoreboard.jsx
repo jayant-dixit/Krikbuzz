@@ -3,16 +3,31 @@ import { calculateRunRate, formatOvers, getBallBadge, getTeamBadge } from '../ut
 import TeamFlag from './TeamFlag.jsx';
 
 export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) {
-  const recentBalls = balls.slice(0, 6).reverse();
   const isConnected = connectionStatus === 'connected';
   const teamA = getTeamBadge(match?.teamA);
   const teamB = getTeamBadge(match?.teamB);
   const latestBall = balls[0];
 
+  // Show only deliveries from the current over & innings, left-to-right, resetting on each new over
+  const currentOverBalls = match
+    ? balls
+        .filter(
+          (b) =>
+            b.innings === match.currentInnings &&
+            b.overNumber === match.currentOver
+        )
+        .sort((a, b) => a.seq - b.seq)
+    : [];
+
+  const emptySlotsCount = Math.max(
+    0,
+    6 - currentOverBalls.filter((b) => b.isLegal).length
+  );
+
   return (
     <section className="overflow-hidden rounded-3xl border border-white/[0.06] bg-[#1A1D21] shadow-2xl">
-      {/* Atmospheric Stadium Turf Header */}
-      <div className="relative h-28 overflow-hidden bg-gradient-to-b from-[#2A3F1D] via-[#1B2B14] to-[#1A1D21] px-5 pt-4 sm:h-32">
+      {/* Compact Atmospheric Turf Header */}
+      <div className="relative h-16 overflow-hidden bg-gradient-to-b from-[#2A3F1D] via-[#1B2B14] to-[#1A1D21] px-4 pt-3 sm:h-20 sm:px-5">
         <div
           className="pointer-events-none absolute inset-0 opacity-25"
           style={{
@@ -22,21 +37,19 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
         />
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-sm">
-              <Radio className="h-3 w-3 animate-pulse" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#DC2626] px-2 py-0.5 text-[10px] font-bold tracking-wide text-white">
+              <Radio className="h-2.5 w-2.5 animate-pulse" />
               Live
             </span>
-            <span className="text-xs font-medium text-white/80">
+            <span className="text-xs font-medium text-white/85">
               {match ? `${teamA.code} vs ${teamB.code}` : 'Match Centre'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px]">
+          <div className="flex items-center gap-1.5 text-[10px]">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold ${
-                isConnected
-                  ? 'bg-black/40 text-[#4ADE80]'
-                  : 'bg-black/40 text-amber-300'
+              className={`inline-flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-0.5 font-semibold ${
+                isConnected ? 'text-[#4ADE80]' : 'text-amber-300'
               }`}
             >
               <span
@@ -46,98 +59,97 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
               />
               {isConnected ? 'SYNCED' : connectionStatus.toUpperCase()}
             </span>
-            <span className="rounded-full bg-black/40 px-2.5 py-0.5 font-mono text-zinc-300">
+            <span className="rounded-full bg-black/40 px-2 py-0.5 font-mono text-zinc-300">
               #{lastSeq}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Overlapping Score Card */}
-      <div className="-mt-10 relative px-4 pb-5 sm:px-6">
-        <div className="glass-card rounded-2xl p-4 sm:p-5">
+      {/* Compact Overlapping Score Card */}
+      <div className="-mt-6 relative px-3.5 pb-3.5 sm:px-5 sm:pb-4">
+        <div className="glass-card rounded-2xl p-3.5 sm:p-4">
           {match ? (
             <>
-              <div className="flex justify-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E]/15 px-3 py-1 text-xs font-semibold text-[#4ADE80]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#4ADE80]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
                   {match.currentInnings === 1 ? '1st Innings' : '2nd Innings'}
                 </span>
+                <span className="tabular-nums text-[11px] font-semibold text-[#4ADE80]">
+                  CRR {calculateRunRate(match.totalRuns, match.legalBalls)}
+                </span>
               </div>
 
-              <div className="mt-4 grid grid-cols-3 items-center gap-2 text-center">
+              <div className="mt-2.5 grid grid-cols-3 items-center gap-2 text-center">
                 {/* Team A */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <TeamFlag teamName={match.teamA} className="h-12 w-12" />
-                  <span className="text-xs font-medium text-zinc-300 sm:text-sm">
+                <div className="flex flex-col items-center gap-1">
+                  <TeamFlag teamName={match.teamA} className="h-10 w-10" />
+                  <span className="text-[11px] font-medium text-zinc-300 sm:text-xs">
                     {match.teamA}
                   </span>
                 </div>
 
                 {/* Main Score */}
                 <div>
-                  <p className="tabular-nums text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  <p className="tabular-nums text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                     {match.totalRuns} / {match.wickets}
                   </p>
-                  <p className="mt-1 tabular-nums text-xs font-medium text-zinc-400">
+                  <p className="mt-0.5 tabular-nums text-[11px] font-medium text-zinc-400">
                     {formatOvers(match.legalBalls)} Overs
                   </p>
                 </div>
 
                 {/* Team B */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <TeamFlag teamName={match.teamB} className="h-12 w-12" />
-                  <span className="text-xs font-medium text-zinc-300 sm:text-sm">
+                <div className="flex flex-col items-center gap-1">
+                  <TeamFlag teamName={match.teamB} className="h-10 w-10" />
+                  <span className="text-[11px] font-medium text-zinc-300 sm:text-xs">
                     {match.teamB}
                   </span>
                 </div>
               </div>
 
-              {/* CRR & Current Batter/Bowler Strip */}
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
-                <span className="tabular-nums font-semibold text-[#4ADE80]">
-                  CRR {calculateRunRate(match.totalRuns, match.legalBalls)}
-                </span>
-                {latestBall && (
-                  <>
-                    <span className="text-zinc-600">•</span>
-                    <span className="text-zinc-300">
-                      <span className="text-zinc-500">Bat:</span> {latestBall.batter}
-                    </span>
-                    <span className="text-zinc-600">•</span>
-                    <span className="text-zinc-300">
-                      <span className="text-zinc-500">Bowl:</span> {latestBall.bowler}
-                    </span>
-                  </>
-                )}
-              </div>
+              {latestBall && (
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 text-[11px] text-zinc-300">
+                  <span>
+                    <span className="text-zinc-500">Bat:</span> {latestBall.batter}
+                  </span>
+                  <span className="text-zinc-600">•</span>
+                  <span>
+                    <span className="text-zinc-500">Bowl:</span> {latestBall.bowler}
+                  </span>
+                </div>
+              )}
 
-              {/* Recent Balls Inset Box */}
-              <div className="glass-inset mt-4 rounded-xl px-4 py-3">
-                <p className="mb-2.5 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                  Recent Balls
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {recentBalls.length === 0 ? (
-                    <span className="text-xs text-zinc-500">Waiting for first delivery...</span>
-                  ) : (
-                    recentBalls.map((b) => {
-                      const badge = getBallBadge(b);
-                      return (
-                        <span
-                          key={b.seq}
-                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold tabular-nums ${badge.tone}`}
-                        >
-                          {badge.label}
-                        </span>
-                      );
-                    })
-                  )}
+              {/* Current Over 6-Ball Progress Strip */}
+              <div className="glass-inset mt-3 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5">
+                <span className="shrink-0 text-[11px] font-medium text-zinc-400">
+                  Over {match.currentOver + 1}
+                </span>
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  {currentOverBalls.map((b) => {
+                    const badge = getBallBadge(b);
+                    return (
+                      <span
+                        key={b.seq}
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold tabular-nums ${badge.tone}`}
+                      >
+                        {badge.label}
+                      </span>
+                    );
+                  })}
+                  {Array.from({ length: emptySlotsCount }).map((_, idx) => (
+                    <span
+                      key={`empty-${idx}`}
+                      aria-hidden="true"
+                      className="inline-flex h-7 w-7 rounded-full border border-dashed border-white/15 bg-white/[0.02]"
+                    />
+                  ))}
                 </div>
               </div>
             </>
           ) : (
-            <div className="h-36 animate-pulse rounded-xl bg-[#22262C]" />
+            <div className="h-28 animate-pulse rounded-xl bg-[#22262C]" />
           )}
         </div>
       </div>
