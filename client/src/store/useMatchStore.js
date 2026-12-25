@@ -28,6 +28,9 @@ export const useMatchStore = create((set) => ({
   commentaryLanguage: 'en',
   lastSeq: 0,
   connectionStatus: 'disconnected',
+  latestHighlight: null,
+
+  clearHighlight: () => set({ latestHighlight: null }),
 
   initMatch: (matchId, matchData) =>
     set({
@@ -75,10 +78,14 @@ export const useMatchStore = create((set) => ({
       const nextBalls = exists ? state.balls : [ball, ...state.balls].slice(0, 120);
       saveStoredSeq(matchId, seq);
 
+      const shouldHighlight =
+        !event.replayed && (ball.wicket || ball.runs === 6);
+
       return {
         match: match || state.match,
         balls: nextBalls,
         lastSeq: seq,
+        ...(shouldHighlight ? { latestHighlight: ball } : {}),
       };
     }),
 

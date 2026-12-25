@@ -12,6 +12,7 @@ import AuthModal from './components/AuthModal.jsx';
 import VoiceControls from './components/VoiceControls.jsx';
 import AskMatchPanel from './components/AskMatchPanel.jsx';
 import AdminControls from './components/AdminControls.jsx';
+import BallEventOverlay from './components/BallEventOverlay.jsx';
 
 const MOBILE_TABS = [
   { id: 'match', label: 'Match', icon: Radio },
@@ -173,6 +174,7 @@ export default function App() {
       </nav>
 
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+      <BallEventOverlay />
     </div>
   );
 }
