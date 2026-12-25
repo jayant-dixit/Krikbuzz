@@ -1,5 +1,6 @@
 import { Radio } from 'lucide-react';
 import { calculateRunRate, formatOvers, getBallBadge, getTeamBadge } from '../utils/cricket.js';
+import TeamFlag from './TeamFlag.jsx';
 
 export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) {
   const recentBalls = balls.slice(0, 6).reverse();
@@ -67,11 +68,7 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
               <div className="mt-4 grid grid-cols-3 items-center gap-2 text-center">
                 {/* Team A */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br ${teamA.bg} text-xs font-extrabold text-white ring-2 ${teamA.ring}`}
-                  >
-                    {teamA.code}
-                  </div>
+                  <TeamFlag teamName={match.teamA} className="h-12 w-12" />
                   <span className="text-xs font-medium text-zinc-300 sm:text-sm">
                     {match.teamA}
                   </span>
@@ -89,11 +86,7 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
 
                 {/* Team B */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br ${teamB.bg} text-xs font-extrabold text-white ring-2 ${teamB.ring}`}
-                  >
-                    {teamB.code}
-                  </div>
+                  <TeamFlag teamName={match.teamB} className="h-12 w-12" />
                   <span className="text-xs font-medium text-zinc-300 sm:text-sm">
                     {match.teamB}
                   </span>
