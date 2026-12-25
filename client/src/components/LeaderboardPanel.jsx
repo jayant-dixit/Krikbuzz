@@ -1,36 +1,66 @@
-import { Award } from 'lucide-react';
+import { useAuthStore } from '../store/useAuthStore.js';
+
+function getInitials(name = 'Fan') {
+  return name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 export default function LeaderboardPanel({ leaderboard }) {
+  const currentUser = useAuthStore((s) => s.user);
+
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl">
+    <section className="rounded-2xl border border-white/[0.06] bg-[#1A1D21] p-5 shadow-xl">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300">
-          <Award className="h-4 w-4 text-amber-400" />
-          Live Leaderboard
-        </h3>
-        <span className="text-xs text-slate-500">{leaderboard.length} fans</span>
+        <h3 className="text-sm font-semibold text-white">Leaderboard</h3>
+        <span className="text-[11px] text-zinc-400">{leaderboard.length} players</span>
       </div>
 
       {leaderboard.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-800 py-6 text-center text-xs text-slate-400">
-          No scored predictions yet. Lock a prediction for the next over!
-        </p>
+        <div className="rounded-xl bg-[#22262C]/60 py-7 text-center text-xs text-zinc-400">
+          No scored predictions yet. Lock an over prediction!
+        </div>
       ) : (
-        <ul className="space-y-2">
-          {leaderboard.slice(0, 10).map((entry) => (
-            <li
-              key={entry.userId}
-              className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-2 text-sm"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-200">
-                  {entry.rank}
+        <ul className="divide-y divide-white/[0.05]">
+          {leaderboard.slice(0, 10).map((entry) => {
+            const isSelf = currentUser && currentUser.id === entry.userId;
+            return (
+              <li
+                key={entry.userId}
+                className="flex items-center justify-between gap-3 py-2.5 text-sm"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={`w-5 text-xs font-bold tabular-nums ${
+                      isSelf ? 'text-[#F59E0B]' : 'text-zinc-400'
+                    }`}
+                  >
+                    {entry.rank}
+                  </span>
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2A2E35] text-[10px] font-bold text-zinc-200">
+                    {getInitials(entry.name)}
+                  </div>
+                  <span className="truncate font-medium text-zinc-100">{entry.name}</span>
+                  {isSelf && (
+                    <span className="rounded-full bg-[#22C55E] px-2 py-0.5 text-[10px] font-bold text-[#0B120E]">
+                      You
+                    </span>
+                  )}
+                </div>
+
+                <span
+                  className={`shrink-0 font-semibold tabular-nums text-xs ${
+                    isSelf ? 'text-[#F59E0B]' : 'text-zinc-300'
+                  }`}
+                >
+                  {entry.points.toLocaleString()} pts
                 </span>
-                <span className="font-medium text-slate-100">{entry.name}</span>
-              </div>
-              <span className="font-mono font-bold text-emerald-400">{entry.points} pts</span>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

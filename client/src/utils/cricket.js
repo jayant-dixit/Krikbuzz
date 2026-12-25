@@ -10,13 +10,44 @@ export function calculateRunRate(totalRuns = 0, legalBalls = 0) {
 }
 
 export function getBallBadge(ball) {
-  if (ball.wicket) return { label: 'W', tone: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
-  if (ball.extraType === 'WD') return { label: 'WD', tone: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
-  if (ball.extraType === 'NB') return { label: 'NB', tone: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
-  if (ball.extraType === 'B' || ball.extraType === 'LB') {
-    return { label: `${ball.extras}${ball.extraType}`, tone: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
+  if (ball.wicket) {
+    return { label: 'W', tone: 'bg-[#DC2626] text-white border-[#EF4444]/40' };
   }
-  if (ball.runs === 6) return { label: '6', tone: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50' };
-  if (ball.runs === 4) return { label: '4', tone: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' };
-  return { label: String(ball.runs), tone: 'bg-slate-800 text-slate-200 border-slate-700' };
+  if (ball.extraType === 'WD') {
+    return { label: 'WD', tone: 'bg-[#2C3036] text-amber-300 border-white/10' };
+  }
+  if (ball.extraType === 'NB') {
+    return { label: 'NB', tone: 'bg-[#2C3036] text-amber-300 border-white/10' };
+  }
+  if (ball.extraType === 'B' || ball.extraType === 'LB') {
+    return { label: `${ball.extras}${ball.extraType}`, tone: 'bg-[#2C3036] text-sky-300 border-white/10' };
+  }
+  if (ball.runs === 6) {
+    return { label: '6', tone: 'bg-[#F59E0B] text-[#111315] border-amber-400/50' };
+  }
+  if (ball.runs === 4) {
+    return { label: '4', tone: 'bg-[#22C55E]/20 text-[#4ADE80] border-[#22C55E]/40' };
+  }
+  return { label: String(ball.runs), tone: 'bg-[#2C3036] text-zinc-200 border-white/10' };
+}
+
+export function getTeamBadge(teamName = '') {
+  const key = teamName.trim().toLowerCase();
+  if (key.includes('india')) {
+    return { code: 'IND', bg: 'from-sky-600 to-blue-800', ring: 'ring-sky-400/30' };
+  }
+  if (key.includes('australia')) {
+    return { code: 'AUS', bg: 'from-amber-500 to-yellow-700', ring: 'ring-amber-400/30' };
+  }
+  if (key.includes('england')) {
+    return { code: 'ENG', bg: 'from-rose-600 to-blue-900', ring: 'ring-rose-400/30' };
+  }
+  if (key.includes('new zealand')) {
+    return { code: 'NZL', bg: 'from-zinc-700 to-zinc-900', ring: 'ring-zinc-400/30' };
+  }
+  return {
+    code: teamName.slice(0, 3).toUpperCase() || 'TM',
+    bg: 'from-emerald-600 to-teal-800',
+    ring: 'ring-emerald-400/30',
+  };
 }

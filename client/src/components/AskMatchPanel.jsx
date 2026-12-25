@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bot, Mic, Send } from 'lucide-react';
+import { Mic, Send, Sparkles } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const QUICK_QUESTIONS = [
@@ -58,13 +58,15 @@ export default function AskMatchPanel({ matchId = 'demo' }) {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl">
+    <section className="rounded-2xl border border-white/[0.06] bg-[#1A1D21] p-5 shadow-xl">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300">
-          <Bot className="h-4 w-4 text-emerald-400" />
-          Ask the Match AI
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+          <Sparkles className="h-4 w-4 text-[#22C55E]" />
+          Ask the Match
         </h3>
-        <span className="text-[11px] text-slate-500">PostgreSQL Grounded</span>
+        <span className="rounded-full bg-[#22262C] px-2.5 py-0.5 text-[11px] text-zinc-400">
+          Verified Facts
+        </span>
       </div>
 
       <div className="mb-3 flex flex-wrap gap-1.5">
@@ -76,7 +78,7 @@ export default function AskMatchPanel({ matchId = 'demo' }) {
               setQuestion(q);
               ask(q);
             }}
-            className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300"
+            className="rounded-full border border-white/[0.08] bg-[#24282E] px-3 py-1 text-[11px] text-zinc-300 transition hover:border-[#22C55E]/50 hover:text-white"
           >
             {q}
           </button>
@@ -95,16 +97,16 @@ export default function AskMatchPanel({ matchId = 'demo' }) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about score, top scorer, run rate..."
-          className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+          className="min-w-0 flex-1 rounded-full border border-white/[0.08] bg-[#24282E] px-4 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#22C55E] focus:outline-none sm:text-sm"
         />
         <button
           type="button"
           onClick={handleMic}
           aria-label="Voice question"
-          className={`rounded-xl border px-3 py-2 ${
+          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
             listening
-              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-              : 'border-slate-700 bg-slate-950 text-slate-300 hover:text-white'
+              ? 'border-[#22C55E] bg-[#22C55E]/20 text-[#4ADE80]'
+              : 'border-white/[0.08] bg-[#24282E] text-zinc-300 hover:text-white'
           }`}
         >
           <Mic className="h-4 w-4" />
@@ -113,18 +115,18 @@ export default function AskMatchPanel({ matchId = 'demo' }) {
           type="submit"
           disabled={loading}
           aria-label="Ask match AI"
-          className="rounded-xl bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-[#0B120E] transition hover:bg-[#4ADE80] disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
         </button>
       </form>
 
-      {loading && <p className="mt-3 text-xs text-slate-400">Checking live match facts...</p>}
+      {loading && <p className="mt-3 text-xs text-zinc-400">Checking live match facts...</p>}
       {error && (
-        <p className="mt-3 rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-300">{error}</p>
+        <p className="mt-3 rounded-xl bg-[#DC2626]/15 px-3 py-2 text-xs text-rose-300">{error}</p>
       )}
       {answer && !loading && (
-        <div className="mt-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-sm text-slate-100">
+        <div className="mt-3 rounded-xl border border-[#22C55E]/25 bg-[#22C55E]/10 p-3.5 text-xs leading-relaxed text-zinc-100 sm:text-sm">
           {answer}
         </div>
       )}

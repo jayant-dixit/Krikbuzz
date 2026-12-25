@@ -77,30 +77,31 @@ export default function VoiceControls() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex items-center gap-1.5">
       <select
         aria-label="Commentary language"
         value={language}
         onChange={(e) => setLanguage(e.target.value)}
-        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+        className="rounded-full border border-white/[0.08] bg-[#1A1D21] px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 focus:border-[#22C55E] focus:outline-none"
       >
-        <option value="en">English</option>
-        <option value="hi">Hindi</option>
-        <option value="hinglish">Hinglish</option>
+        <option value="en">EN</option>
+        <option value="hi">HI</option>
+        <option value="hinglish">HING</option>
       </select>
 
       <button
         type="button"
         onClick={toggleVoice}
         aria-pressed={voiceEnabled}
-        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+        aria-label={voiceEnabled ? 'Mute voice commentary' : 'Enable voice commentary'}
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
           voiceEnabled
-            ? 'bg-emerald-500 text-slate-950'
-            : 'border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600'
+            ? 'bg-[#22C55E] text-[#0B120E]'
+            : 'border border-white/[0.08] bg-[#1A1D21] text-zinc-300 hover:border-white/20'
         }`}
       >
         {voiceEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-        {voiceEnabled ? 'Voice On' : 'Voice Off'}
+        <span className="hidden sm:inline">{voiceEnabled ? 'Voice On' : 'Voice'}</span>
       </button>
     </div>
   );
