@@ -8,12 +8,12 @@ function BatBadge({ swingKey }) {
     <motion.span
       key={`bat-${swingKey}`}
       initial={{ rotate: 0 }}
-      animate={{ rotate: [0, -35, 20, 0] }}
-      transition={{ delay: 0.45, duration: 0.45, ease: 'easeInOut' }}
+      animate={{ rotate: [0, -38, 22, 0] }}
+      transition={{ delay: 1.15, duration: 0.55, ease: 'easeInOut' }}
       title="Batting"
-      className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-white/20 bg-[#1A1D21] shadow-md"
+      className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[#1A1D21] shadow-lg"
     >
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
         <path
           d="M17.5 3.5L20.5 6.5L10.5 16.5L7.5 13.5L17.5 3.5Z"
           fill="#EAB308"
@@ -30,11 +30,11 @@ function BallBadge() {
   return (
     <span
       title="Bowling"
-      className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-white/20 bg-[#1A1D21] shadow-md"
+      className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[#1A1D21] shadow-lg"
     >
-      <svg viewBox="0 0 24 24" className="h-3 w-3" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
         <circle cx="12" cy="12" r="9" fill="#DC2626" stroke="#FCA5A5" strokeWidth="1.5" />
-        <path d="M7 7C10 11 10 13 7 17M17 7C14 11 14 13 17 17" stroke="#FFFFFF" strokeWidth="1.2" fill="none" />
+        <path d="M7 7C10 11 10 13 7 17M17 7C14 11 14 13 17 17" stroke="#FFFFFF" strokeWidth="1.3" fill="none" />
       </svg>
     </span>
   );
@@ -120,14 +120,14 @@ export default function Scoreboard({ match, balls, connectionStatus }) {
                     match.currentInnings === 1
                       ? ['82%', '50%', '18%']
                       : ['18%', '50%', '82%'],
-                  top: ['22%', '-8%', '24%'],
-                  scale: [0.7, 1.15, 0.85],
+                  top: ['22%', '-10%', '24%'],
+                  scale: [0.85, 1.3, 0.95],
                   opacity: [0, 1, 1, 0],
                 }}
-                transition={{ duration: 0.65, ease: 'easeInOut' }}
+                transition={{ duration: 1.5, ease: 'easeInOut' }}
                 className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2"
               >
-                <span className="block h-3 w-3 rounded-full border border-rose-200 bg-[#DC2626] shadow-[0_0_10px_rgba(220,38,38,0.85)]" />
+                <span className="block h-4 w-4 rounded-full border border-rose-200 bg-[#DC2626] shadow-[0_0_14px_rgba(220,38,38,0.95)]" />
               </motion.div>
             )}
 
