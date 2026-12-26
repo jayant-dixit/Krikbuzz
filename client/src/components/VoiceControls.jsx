@@ -3,6 +3,8 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { useMatchStore } from '../store/useMatchStore.js';
 import { API_URL } from '../config/api.js';
 
+const GAP_BETWEEN_LINES_MS = 750;
+
 export default function VoiceControls() {
   const voiceEnabled = useMatchStore((s) => s.voiceEnabled);
   const setVoiceEnabled = useMatchStore((s) => s.setVoiceEnabled);
@@ -14,9 +16,24 @@ export default function VoiceControls() {
   const lastPlayedSeqRef = useRef(0);
   const audioQueueRef = useRef([]);
   const isPlayingRef = useRef(false);
+  const gapTimerRef = useRef(null);
+
+  function scheduleNext() {
+    if (gapTimerRef.current) clearTimeout(gapTimerRef.current);
+    gapTimerRef.current = setTimeout(() => {
+      isPlayingRef.current = false;
+      playNext();
+    }, GAP_BETWEEN_LINES_MS);
+  }
 
   function playNext() {
     if (isPlayingRef.current || audioQueueRef.current.length === 0) return;
+
+    // Keep commentary fresh: if more than 2 clips are waiting, skip to the latest
+    if (audioQueueRef.current.length > 2) {
+      audioQueueRef.current = audioQueueRef.current.slice(-1);
+    }
+
     const item = audioQueueRef.current.shift();
     isPlayingRef.current = true;
 
@@ -25,28 +42,17 @@ export default function VoiceControls() {
         ? item.audioUrl
         : `${API_URL}${item.audioUrl}`;
       const audio = new Audio(fullUrl);
-      audio.onended = () => {
-        isPlayingRef.current = false;
-        playNext();
-      };
-      audio.onerror = () => {
-        isPlayingRef.current = false;
-        playNext();
-      };
+      audio.onended = scheduleNext;
+      audio.onerror = scheduleNext;
       audio.play().catch(() => {
         isPlayingRef.current = false;
       });
     } else if ('speechSynthesis' in window && item.text) {
       const utter = new SpeechSynthesisUtterance(item.text);
       utter.lang = item.language === 'hi' ? 'hi-IN' : 'en-IN';
-      utter.onend = () => {
-        isPlayingRef.current = false;
-        playNext();
-      };
-      utter.onerror = () => {
-        isPlayingRef.current = false;
-        playNext();
-      };
+      utter.rate = 1.05;
+      utter.onend = scheduleNext;
+      utter.onerror = scheduleNext;
       window.speechSynthesis.speak(utter);
     } else {
       isPlayingRef.current = false;
@@ -65,10 +71,17 @@ export default function VoiceControls() {
     playNext();
   }, [voiceEnabled, lastSeq, language, commentaries]);
 
+  useEffect(() => {
+    return () => {
+      if (gapTimerRef.current) clearTimeout(gapTimerRef.current);
+    };
+  }, []);
+
   function toggleVoice() {
     const next = !voiceEnabled;
-    if (!next && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (!next) {
+      if (gapTimerRef.current) clearTimeout(gapTimerRef.current);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       audioQueueRef.current = [];
       isPlayingRef.current = false;
     }
