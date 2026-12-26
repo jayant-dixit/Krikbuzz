@@ -3,6 +3,43 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { calculateRunRate, formatOvers, getBallBadge } from '../utils/cricket.js';
 import TeamFlag from './TeamFlag.jsx';
 
+function BatBadge({ swingKey }) {
+  return (
+    <motion.span
+      key={`bat-${swingKey}`}
+      initial={{ rotate: 0 }}
+      animate={{ rotate: [0, -35, 20, 0] }}
+      transition={{ delay: 0.45, duration: 0.45, ease: 'easeInOut' }}
+      title="Batting"
+      className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-white/20 bg-[#1A1D21] shadow-md"
+    >
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+        <path
+          d="M17.5 3.5L20.5 6.5L10.5 16.5L7.5 13.5L17.5 3.5Z"
+          fill="#EAB308"
+          stroke="#FEF08A"
+          strokeWidth="1.2"
+        />
+        <path d="M7.5 13.5L4 17L7 20L10.5 16.5" fill="#92400E" />
+      </svg>
+    </motion.span>
+  );
+}
+
+function BallBadge() {
+  return (
+    <span
+      title="Bowling"
+      className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-white/20 bg-[#1A1D21] shadow-md"
+    >
+      <svg viewBox="0 0 24 24" className="h-3 w-3" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="#DC2626" stroke="#FCA5A5" strokeWidth="1.5" />
+        <path d="M7 7C10 11 10 13 7 17M17 7C14 11 14 13 17 17" stroke="#FFFFFF" strokeWidth="1.2" fill="none" />
+      </svg>
+    </span>
+  );
+}
+
 export default function Scoreboard({ match, balls, connectionStatus }) {
   const isConnected = connectionStatus === 'connected';
   const latestBall = balls[0];
@@ -66,10 +103,44 @@ export default function Scoreboard({ match, balls, connectionStatus }) {
             </span>
           </div>
 
-          <div className="mt-3 grid grid-cols-3 items-center gap-2 text-center">
+          <div className="relative mt-3 grid grid-cols-3 items-center gap-2 text-center">
+            {/* Animated thrown ball from bowling flag to batting flag */}
+            {latestBall && (
+              <motion.div
+                key={`throw-${latestBall.seq}`}
+                aria-hidden="true"
+                initial={{
+                  left: match.currentInnings === 1 ? '82%' : '18%',
+                  top: '22%',
+                  scale: 0.7,
+                  opacity: 0,
+                }}
+                animate={{
+                  left:
+                    match.currentInnings === 1
+                      ? ['82%', '50%', '18%']
+                      : ['18%', '50%', '82%'],
+                  top: ['22%', '-8%', '24%'],
+                  scale: [0.7, 1.15, 0.85],
+                  opacity: [0, 1, 1, 0],
+                }}
+                transition={{ duration: 0.65, ease: 'easeInOut' }}
+                className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2"
+              >
+                <span className="block h-3 w-3 rounded-full border border-rose-200 bg-[#DC2626] shadow-[0_0_10px_rgba(220,38,38,0.85)]" />
+              </motion.div>
+            )}
+
             {/* Team A */}
             <div className="flex flex-col items-center gap-1">
-              <TeamFlag teamName={match.teamA} className="h-11 w-11" />
+              <div className="relative">
+                <TeamFlag teamName={match.teamA} className="h-11 w-11" />
+                {match.currentInnings === 1 ? (
+                  <BatBadge swingKey={latestBall?.seq || 0} />
+                ) : (
+                  <BallBadge />
+                )}
+              </div>
               <span className="text-[11px] font-medium text-zinc-300 sm:text-xs">
                 {match.teamA}
               </span>
@@ -87,7 +158,14 @@ export default function Scoreboard({ match, balls, connectionStatus }) {
 
             {/* Team B */}
             <div className="flex flex-col items-center gap-1">
-              <TeamFlag teamName={match.teamB} className="h-11 w-11" />
+              <div className="relative">
+                <TeamFlag teamName={match.teamB} className="h-11 w-11" />
+                {match.currentInnings === 2 ? (
+                  <BatBadge swingKey={latestBall?.seq || 0} />
+                ) : (
+                  <BallBadge />
+                )}
+              </div>
               <span className="text-[11px] font-medium text-zinc-300 sm:text-xs">
                 {match.teamB}
               </span>
