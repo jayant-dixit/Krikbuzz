@@ -12,6 +12,7 @@ export function useMatchSocket(matchId = 'demo') {
   const setConnectionStatus = useMatchStore((s) => s.setConnectionStatus);
   const applyBallEvent = useMatchStore((s) => s.applyBallEvent);
   const applySyncEvent = useMatchStore((s) => s.applySyncEvent);
+  const applySyncBatch = useMatchStore((s) => s.applySyncBatch);
   const setChatMessages = useMatchStore((s) => s.setChatMessages);
   const appendChatMessage = useMatchStore((s) => s.appendChatMessage);
   const setLeaderboard = useMatchStore((s) => s.setLeaderboard);
@@ -61,13 +62,26 @@ export function useMatchSocket(matchId = 'demo') {
         setConnectionStatus('connected');
       };
 
+      const replayBuffer = [];
+      let isSynced = false;
+
       ws.onmessage = (msg) => {
         try {
           const event = JSON.parse(msg.data);
           if (event.type === 'ball') {
-            applyBallEvent(matchId, event);
+            if (event.replayed && !isSynced) {
+              replayBuffer.push(event.ball);
+            } else {
+              applyBallEvent(matchId, event);
+            }
           } else if (event.type === 'sync') {
-            applySyncEvent(event);
+            isSynced = true;
+            if (replayBuffer.length > 0) {
+              applySyncBatch(matchId, replayBuffer, event.match, event.lastSeq);
+              replayBuffer.length = 0;
+            } else {
+              applySyncEvent(event);
+            }
           } else if (event.type === 'chat' && event.message) {
             appendChatMessage(event.message);
           } else if (event.type === 'leaderboard_update' && event.leaderboard) {
@@ -107,6 +121,7 @@ export function useMatchSocket(matchId = 'demo') {
     setConnectionStatus,
     applyBallEvent,
     applySyncEvent,
+    applySyncBatch,
     setChatMessages,
     appendChatMessage,
     setLeaderboard,
