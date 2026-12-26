@@ -29,6 +29,38 @@
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+.metallic-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(36, 52, 46, 0.92) 0%,
+    rgba(19, 24, 24, 0.96) 42%,
+    rgba(46, 68, 59, 0.9) 68%,
+    rgba(17, 21, 22, 0.98) 100%
+  );
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 20px 40px -15px rgba(0, 0, 0, 0.65);
+}
+
+.metallic-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.09) 38%,
+    rgba(167, 243, 208, 0.14) 45%,
+    rgba(255, 255, 255, 0.04) 52%,
+    transparent 70%
+  );
+}
+
 /* Subtle dark scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

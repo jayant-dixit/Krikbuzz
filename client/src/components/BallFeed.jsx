@@ -16,11 +16,11 @@ export default function BallFeed({ balls }) {
     : null;
 
   return (
-    <section className="glass-card rounded-2xl p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white">Latest Commentary</h3>
+    <section className="metallic-card rounded-2xl p-5">
+      <div className="relative z-10 mb-3 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-emerald-100">Latest Commentary</h3>
         {latestBall && (
-          <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
+          <span className="font-mono text-[11px] text-emerald-200/75 tabular-nums">
             Ov {latestBall.overNumber}.{latestBall.ballNumber} · #{latestBall.seq}
           </span>
         )}
