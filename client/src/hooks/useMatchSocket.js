@@ -16,6 +16,8 @@ export function useMatchSocket(matchId = 'demo') {
   const setChatMessages = useMatchStore((s) => s.setChatMessages);
   const appendChatMessage = useMatchStore((s) => s.appendChatMessage);
   const setLeaderboard = useMatchStore((s) => s.setLeaderboard);
+  const setReactionCounts = useMatchStore((s) => s.setReactionCounts);
+  const applyReactionEvent = useMatchStore((s) => s.applyReactionEvent);
   const applyCommentaryReady = useMatchStore((s) => s.applyCommentaryReady);
 
   useEffect(() => {
@@ -23,10 +25,11 @@ export function useMatchSocket(matchId = 'demo') {
 
     async function bootstrapMatch() {
       try {
-        const [matchesRes, chatRes, lbRes] = await Promise.all([
+        const [matchesRes, chatRes, lbRes, reactRes] = await Promise.all([
           fetch(`${API_URL}/api/matches`),
           fetch(`${API_URL}/api/matches/${encodeURIComponent(matchId)}/chat`),
           fetch(`${API_URL}/api/matches/${encodeURIComponent(matchId)}/leaderboard`),
+          fetch(`${API_URL}/api/matches/${encodeURIComponent(matchId)}/reactions`),
         ]);
         if (matchesRes.ok) {
           const data = await matchesRes.json();
@@ -40,6 +43,10 @@ export function useMatchSocket(matchId = 'demo') {
         if (lbRes.ok) {
           const lbData = await lbRes.json();
           setLeaderboard(lbData.leaderboard || []);
+        }
+        if (reactRes.ok) {
+          const reactData = await reactRes.json();
+          if (reactData.counts) setReactionCounts(reactData.counts);
         }
       } catch {
         // WebSocket sync will also hydrate match state
@@ -86,6 +93,8 @@ export function useMatchSocket(matchId = 'demo') {
             appendChatMessage(event.message);
           } else if (event.type === 'leaderboard_update' && event.leaderboard) {
             setLeaderboard(event.leaderboard);
+          } else if (event.type === 'reaction' && event.counts) {
+            applyReactionEvent(event.reaction, event.counts);
           } else if (event.type === 'commentary_ready') {
             applyCommentaryReady(event);
           }
@@ -125,6 +134,8 @@ export function useMatchSocket(matchId = 'demo') {
     setChatMessages,
     appendChatMessage,
     setLeaderboard,
+    setReactionCounts,
+    applyReactionEvent,
     applyCommentaryReady,
   ]);
 }

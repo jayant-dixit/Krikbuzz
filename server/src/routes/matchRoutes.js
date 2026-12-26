@@ -7,8 +7,11 @@ import {
 } from '../controllers/predictionController.js';
 import {
   createChatSchema,
+  getReactions,
   listChatMessages,
   postChatMessage,
+  postReaction,
+  reactionSchema,
 } from '../controllers/chatController.js';
 import { askMatch, askMatchSchema } from '../controllers/askController.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
@@ -30,6 +33,8 @@ router.get('/:id/leaderboard', getLeaderboard);
 
 router.get('/:id/chat', listChatMessages);
 router.post('/:id/chat', authenticate, validate(createChatSchema), postChatMessage);
+router.get('/:id/reactions', getReactions);
+router.post('/:id/reactions', validate(reactionSchema), postReaction);
 router.post('/:id/ask', validate(askMatchSchema), askMatch);
 
 export default router;

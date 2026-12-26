@@ -22,6 +22,8 @@ export const useMatchStore = create((set) => ({
   match: null,
   balls: [],
   chatMessages: [],
+  reactionCounts: { cheers: 0, popcorn: 0, poppers: 0, heartbreak: 0 },
+  lastReactionEvent: null,
   leaderboard: [],
   commentaries: {},
   voiceEnabled: false,
@@ -66,6 +68,14 @@ export const useMatchStore = create((set) => ({
     }),
 
   setLeaderboard: (leaderboard) => set({ leaderboard }),
+
+  setReactionCounts: (reactionCounts) => set({ reactionCounts }),
+
+  applyReactionEvent: (reaction, counts) =>
+    set({
+      reactionCounts: counts,
+      lastReactionEvent: { id: Date.now() + Math.random(), reaction },
+    }),
 
   applyBallEvent: (matchId, event) =>
     set((state) => {
