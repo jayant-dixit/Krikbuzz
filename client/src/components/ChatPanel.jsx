@@ -119,11 +119,16 @@ export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth })
                 >
                   {getInitials(m.userName)}
                 </div>
-                <div className="rounded-2xl border border-white/[0.06] bg-[#1A1D21]/90 px-3.5 py-2 shadow-md">
-                  <p className="text-xs leading-relaxed text-zinc-100 sm:text-sm">
+                <div className="relative rounded-2xl rounded-bl-sm border border-white/[0.06] bg-[#1A1D21]/90 px-3.5 py-2 shadow-md">
+                  {/* Speech-bubble tail pointing toward avatar */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-1.5 bottom-1.5 h-3 w-3 rotate-45 border-b border-l border-white/[0.06] bg-[#1A1D21]/90"
+                  />
+                  <p className="relative text-xs leading-relaxed text-zinc-100 sm:text-sm">
                     {m.text}
                   </p>
-                  <p className="mt-0.5 text-[10px] font-medium text-[#4ADE80]/85">
+                  <p className="relative mt-0.5 text-[10px] font-medium text-[#4ADE80]/85">
                     {m.userName}
                   </p>
                 </div>
