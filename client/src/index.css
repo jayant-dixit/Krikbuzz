@@ -61,6 +61,24 @@
   );
 }
 
+.metallic-gold {
+  background: linear-gradient(135deg, #4a3712 0%, #1c160b 45%, #5c4516 72%, #19140a 100%);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.3), 0 8px 20px -8px rgba(245, 158, 11, 0.25);
+}
+
+.metallic-silver {
+  background: linear-gradient(135deg, #373c44 0%, #181b1f 45%, #464c56 72%, #16181c 100%);
+  border: 1px solid rgba(203, 213, 225, 0.35);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.28), 0 8px 20px -8px rgba(148, 163, 184, 0.2);
+}
+
+.metallic-bronze {
+  background: linear-gradient(135deg, #432818 0%, #1b120d 45%, #54321e 72%, #17100c 100%);
+  border: 1px solid rgba(217, 119, 6, 0.38);
+  box-shadow: inset 0 1px 0 rgba(253, 186, 116, 0.24), 0 8px 20px -8px rgba(180, 83, 9, 0.22);
+}
+
 /* Subtle dark scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

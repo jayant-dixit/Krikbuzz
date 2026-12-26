@@ -9,6 +9,39 @@ function getInitials(name = 'Fan') {
     .toUpperCase();
 }
 
+function getRankStyle(rank) {
+  if (rank === 1) {
+    return {
+      card: 'metallic-gold',
+      rankText: 'text-amber-300',
+      pointsText: 'text-amber-300',
+      avatar: 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/40',
+    };
+  }
+  if (rank === 2) {
+    return {
+      card: 'metallic-silver',
+      rankText: 'text-slate-200',
+      pointsText: 'text-slate-200',
+      avatar: 'bg-slate-300/20 text-slate-100 ring-1 ring-slate-300/40',
+    };
+  }
+  if (rank === 3) {
+    return {
+      card: 'metallic-bronze',
+      rankText: 'text-orange-300',
+      pointsText: 'text-orange-300',
+      avatar: 'bg-orange-400/20 text-orange-200 ring-1 ring-orange-300/40',
+    };
+  }
+  return {
+    card: 'border border-white/[0.05] bg-[#16191D]/80',
+    rankText: 'text-zinc-400',
+    pointsText: 'text-zinc-300',
+    avatar: 'bg-[#2A2E35] text-zinc-200',
+  };
+}
+
 export default function LeaderboardPanel({ leaderboard }) {
   const currentUser = useAuthStore((s) => s.user);
 
@@ -24,23 +57,22 @@ export default function LeaderboardPanel({ leaderboard }) {
           No scored predictions yet. Lock an over prediction!
         </div>
       ) : (
-        <ul className="divide-y divide-white/[0.05]">
+        <ul className="space-y-2">
           {leaderboard.slice(0, 10).map((entry) => {
             const isSelf = currentUser && currentUser.id === entry.userId;
+            const style = getRankStyle(entry.rank);
             return (
               <li
                 key={entry.userId}
-                className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm ${style.card}`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    className={`w-5 text-xs font-bold tabular-nums ${
-                      isSelf ? 'text-[#F59E0B]' : 'text-zinc-400'
-                    }`}
-                  >
-                    {entry.rank}
+                  <span className={`w-5 text-xs font-extrabold tabular-nums ${style.rankText}`}>
+                    #{entry.rank}
                   </span>
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2A2E35] text-[10px] font-bold text-zinc-200">
+                  <div
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${style.avatar}`}
+                  >
                     {getInitials(entry.name)}
                   </div>
                   <span className="truncate font-medium text-zinc-100">{entry.name}</span>
@@ -51,11 +83,7 @@ export default function LeaderboardPanel({ leaderboard }) {
                   )}
                 </div>
 
-                <span
-                  className={`shrink-0 font-semibold tabular-nums text-xs ${
-                    isSelf ? 'text-[#F59E0B]' : 'text-zinc-300'
-                  }`}
-                >
+                <span className={`shrink-0 text-xs font-bold tabular-nums ${style.pointsText}`}>
                   {entry.points.toLocaleString()} pts
                 </span>
               </li>
