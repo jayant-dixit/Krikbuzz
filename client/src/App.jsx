@@ -38,7 +38,7 @@ export default function App() {
   const logout = useAuthStore((s) => s.logout);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#0E1012] pb-24 text-[#F3F4F6] lg:pb-10">
+    <div className="relative min-h-screen overflow-x-clip bg-[#0E1012] pb-24 text-[#F3F4F6] lg:pb-10">
       {/* Falling horizon light + angled stadium rays from top */}
       <div
         aria-hidden="true"
@@ -112,13 +112,15 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 pt-5">
-        <Scoreboard
-          match={match}
-          balls={balls}
-          connectionStatus={connectionStatus}
-          lastSeq={lastSeq}
-        />
+      <main className="mx-auto max-w-6xl space-y-5 px-4 pt-2">
+        <div className="sticky top-3 z-20">
+          <Scoreboard
+            match={match}
+            balls={balls}
+            connectionStatus={connectionStatus}
+            lastSeq={lastSeq}
+          />
+        </div>
 
         <AdminControls matchId="demo" />
 
