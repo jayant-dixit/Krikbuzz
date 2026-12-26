@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import { Send } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore.js';
 import { useMatchStore } from '../store/useMatchStore.js';
@@ -16,12 +15,10 @@ const REACTIONS = [
 export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth }) {
   const token = useAuthStore((s) => s.token);
   const reactionCounts = useMatchStore((s) => s.reactionCounts);
-  const lastReactionEvent = useMatchStore((s) => s.lastReactionEvent);
 
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
-  const [bursts, setBursts] = useState([]);
 
   const listRef = useRef(null);
 
@@ -34,39 +31,6 @@ export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth })
       });
     }
   }, [messages.length]);
-
-  // Spawn visual burst whenever a reaction event arrives
-  useEffect(() => {
-    if (!lastReactionEvent) return;
-    const { id, reaction } = lastReactionEvent;
-
-    if (reaction === 'poppers') {
-      confetti({
-        particleCount: 35,
-        spread: 60,
-        origin: { y: 0.78 },
-        colors: ['#22C55E', '#F59E0B', '#38BDF8', '#F43F5E'],
-        disableForReducedMotion: true,
-      });
-    }
-
-    const emoji = REACTIONS.find((r) => r.id === reaction)?.emoji || '✨';
-    const particles = Array.from({ length: reaction === 'popcorn' ? 6 : 4 }).map((_, idx) => ({
-      key: `${id}-${idx}`,
-      emoji,
-      reaction,
-      xOffset: (idx - 2) * 24 + (Math.random() * 14 - 7),
-      rotate: Math.random() * 80 - 40,
-    }));
-
-    setBursts((prev) => [...prev.slice(-18), ...particles]);
-
-    const timer = setTimeout(() => {
-      setBursts((prev) => prev.filter((p) => !p.key.startsWith(`${id}-`)));
-    }, 1100);
-
-    return () => clearTimeout(timer);
-  }, [lastReactionEvent]);
 
   async function triggerReaction(type) {
     try {
@@ -146,31 +110,6 @@ export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth })
             ))}
           </AnimatePresence>
         )}
-      </div>
-
-      {/* Floating reaction animations */}
-      <div className="pointer-events-none relative h-0 overflow-visible">
-        <AnimatePresence>
-          {bursts.map((p) => {
-            const isHeartbreak = p.reaction === 'heartbreak';
-            return (
-              <motion.span
-                key={p.key}
-                initial={{ opacity: 1, y: 0, x: p.xOffset, scale: 0.8, rotate: 0 }}
-                animate={
-                  isHeartbreak
-                    ? { opacity: [1, 1, 0], y: [-24, 18], scale: [1.2, 0.9], rotate: p.rotate }
-                    : { opacity: [1, 1, 0], y: -95, scale: [0.9, 1.35, 1], rotate: p.rotate }
-                }
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.95, ease: 'easeOut' }}
-                className="absolute bottom-2 left-1/2 text-xl select-none"
-              >
-                {p.emoji}
-              </motion.span>
-            );
-          })}
-        </AnimatePresence>
       </div>
 
       {/* Stadium Reaction Bar */}
