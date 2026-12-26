@@ -1,7 +1,98 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { Sparkles } from 'lucide-react';
 import { calculateRunRate, formatOvers, getBallBadge } from '../utils/cricket.js';
+import { useMatchStore } from '../store/useMatchStore.js';
 import TeamFlag from './TeamFlag.jsx';
+
+function WicketStumpsAnimation() {
+  return (
+    <div className="relative mx-auto flex h-20 w-36 items-center justify-center">
+      <svg viewBox="0 0 180 120" className="h-full w-full overflow-visible">
+        <line x1="25" y1="104" x2="155" y2="104" stroke="rgba(255,255,255,0.22)" strokeWidth="2" />
+        <motion.rect
+          x="64"
+          y="36"
+          width="6"
+          height="68"
+          rx="2"
+          fill="#E5E7EB"
+          initial={{ rotate: 0 }}
+          animate={{ rotate: -14, x: -5 }}
+          transition={{ delay: 0.25, type: 'spring', stiffness: 260, damping: 14 }}
+          style={{ transformOrigin: '67px 104px' }}
+        />
+        <motion.rect
+          x="87"
+          y="36"
+          width="6"
+          height="68"
+          rx="2"
+          fill="#F9FAFB"
+          initial={{ rotate: 0 }}
+          animate={{ rotate: 28, x: 10, y: 4 }}
+          transition={{ delay: 0.22, type: 'spring', stiffness: 300, damping: 12 }}
+          style={{ transformOrigin: '90px 104px' }}
+        />
+        <motion.rect
+          x="110"
+          y="36"
+          width="6"
+          height="68"
+          rx="2"
+          fill="#E5E7EB"
+          initial={{ rotate: 0 }}
+          animate={{ rotate: 12, x: 4 }}
+          transition={{ delay: 0.26, type: 'spring', stiffness: 260, damping: 14 }}
+          style={{ transformOrigin: '113px 104px' }}
+        />
+        <motion.rect
+          x="65"
+          y="31"
+          width="22"
+          height="4.5"
+          rx="2"
+          fill="#F59E0B"
+          initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+          animate={{ x: -24, y: -28, rotate: -135, opacity: 0.9 }}
+          transition={{ delay: 0.24, duration: 0.65, ease: 'easeOut' }}
+        />
+        <motion.rect
+          x="93"
+          y="31"
+          width="22"
+          height="4.5"
+          rx="2"
+          fill="#F59E0B"
+          initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+          animate={{ x: 26, y: -34, rotate: 145, opacity: 0.9 }}
+          transition={{ delay: 0.24, duration: 0.65, ease: 'easeOut' }}
+        />
+        <motion.circle
+          cx="90"
+          cy="68"
+          r="14"
+          fill="rgba(239, 68, 68, 0.45)"
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: [0, 1.5, 0], opacity: [0, 1, 0] }}
+          transition={{ delay: 0.2, duration: 0.35 }}
+        />
+        <motion.circle
+          cx="90"
+          cy="68"
+          r="7.5"
+          fill="#DC2626"
+          stroke="#FCA5A5"
+          strokeWidth="1.2"
+          initial={{ x: -95, y: -8, scale: 0.7 }}
+          animate={{ x: [-95, 0, 18], y: [-8, 0, 14], scale: [0.7, 1.05, 0.9] }}
+          transition={{ duration: 0.45, times: [0, 0.5, 1], ease: 'easeOut' }}
+        />
+      </svg>
+    </div>
+  );
+}
 
 function BatBadge({ swingKey }) {
   return (
@@ -43,11 +134,34 @@ function BallBadge() {
 export default function Scoreboard({ match, balls, connectionStatus }) {
   const isConnected = connectionStatus === 'connected';
   const latestBall = balls[0];
+  const highlight = useMatchStore((s) => s.latestHighlight);
+  const clearHighlight = useMatchStore((s) => s.clearHighlight);
 
   const [displayOver, setDisplayOver] = useState(match?.currentOver ?? 0);
   const [displayInnings, setDisplayInnings] = useState(match?.currentInnings ?? 1);
   const [showNewOverBanner, setShowNewOverBanner] = useState(false);
   const initializedRef = useRef(false);
+
+  useEffect(() => {
+    if (!highlight) return;
+
+    if (highlight.runs === 6 && !highlight.wicket) {
+      confetti({
+        particleCount: 55,
+        spread: 75,
+        origin: { y: 0.35 },
+        colors: ['#F59E0B', '#FDE047', '#22C55E', '#FFFFFF'],
+        disableForReducedMotion: true,
+      });
+    }
+
+    const durationMs = highlight.wicket ? 2600 : 2300;
+    const timer = setTimeout(() => {
+      clearHighlight();
+    }, durationMs);
+
+    return () => clearTimeout(timer);
+  }, [highlight, clearHighlight]);
 
   useEffect(() => {
     if (!match) return;
@@ -86,7 +200,56 @@ export default function Scoreboard({ match, balls, connectionStatus }) {
   const emptySlotsCount = Math.max(0, 6 - currentOverBalls.length);
 
   return (
-    <section className="glass-card rounded-3xl p-4 sm:p-5">
+    <section className="glass-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
+      {/* Inline Wicket / Six Animation inside the Scoreboard card */}
+      <AnimatePresence>
+        {highlight && (
+          <motion.div
+            key={`inline-${highlight.seq}`}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.25 }}
+            className={`absolute inset-0 z-30 flex flex-col items-center justify-center rounded-3xl p-4 text-center backdrop-blur-md ${
+              highlight.wicket ? 'bg-[#1F1214]/90' : 'bg-[#1D1910]/90'
+            }`}
+          >
+            {highlight.wicket ? (
+              <>
+                <WicketStumpsAnimation />
+                <span className="mt-1 inline-block rounded-full bg-[#DC2626] px-3.5 py-0.5 text-[11px] font-extrabold uppercase tracking-widest text-white">
+                  OUT! Wicket
+                </span>
+                <p className="mt-1.5 text-sm font-semibold text-white">
+                  {highlight.batter} b {highlight.bowler}
+                </p>
+              </>
+            ) : (
+              <>
+                <motion.div
+                  initial={{ scale: 0.4, rotate: -15 }}
+                  animate={{ scale: [0.4, 1.18, 1], rotate: [0, 6, 0] }}
+                  transition={{ type: 'spring', stiffness: 340, damping: 14 }}
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-3xl font-black text-[#111315] shadow-lg shadow-amber-500/30"
+                >
+                  6
+                </motion.div>
+                <div className="mt-2.5 flex items-center gap-1.5 text-amber-300">
+                  <Sparkles className="h-4 w-4 animate-pulse" />
+                  <span className="text-xs font-extrabold uppercase tracking-widest">
+                    Maximum Six!
+                  </span>
+                  <Sparkles className="h-4 w-4 animate-pulse" />
+                </div>
+                <p className="mt-1 text-xs font-medium text-zinc-200">
+                  {highlight.batter} off {highlight.bowler}
+                </p>
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {match ? (
         <>
           <div className="flex items-center justify-between gap-2">
