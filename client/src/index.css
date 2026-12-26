@@ -34,16 +34,16 @@
   overflow: hidden;
   background: linear-gradient(
     135deg,
-    rgba(36, 52, 46, 0.92) 0%,
-    rgba(19, 24, 24, 0.96) 42%,
-    rgba(46, 68, 59, 0.9) 68%,
-    rgba(17, 21, 22, 0.98) 100%
+    #23362f 0%,
+    #121716 42%,
+    #2d443b 68%,
+    #101414 100%
   );
-  border: 1px solid rgba(110, 231, 183, 0.22);
+  border: 1px solid rgba(110, 231, 183, 0.25);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    0 20px 40px -15px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 20px 40px -15px rgba(0, 0, 0, 0.7);
 }
 
 .metallic-card::before {

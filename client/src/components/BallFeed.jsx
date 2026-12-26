@@ -27,7 +27,7 @@ export default function BallFeed({ balls }) {
       </div>
 
       {!latestBall ? (
-        <div className="glass-inset rounded-xl py-8 text-center text-xs text-zinc-400">
+        <div className="relative z-10 rounded-xl border border-emerald-200/10 bg-[#0F1413] py-8 text-center text-xs text-zinc-400">
           Waiting for live deliveries from the simulator...
         </div>
       ) : (
@@ -38,7 +38,7 @@ export default function BallFeed({ balls }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="glass-inset flex items-start gap-3.5 rounded-xl p-4"
+            className="relative z-10 flex items-start gap-3.5 rounded-xl border border-emerald-200/10 bg-[#0F1413] p-4"
           >
             <span
               className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold tabular-nums ${badge.tone}`}
