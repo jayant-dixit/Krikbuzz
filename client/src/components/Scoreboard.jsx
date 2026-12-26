@@ -47,10 +47,10 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
     ? balls
         .filter((b) => b.innings === displayInnings && b.overNumber === displayOver)
         .sort((a, b) => a.seq - b.seq)
+        .slice(-6)
     : [];
 
-  const legalCount = currentOverBalls.filter((b) => b.isLegal).length;
-  const emptySlotsCount = Math.max(0, 6 - legalCount);
+  const emptySlotsCount = Math.max(0, 6 - currentOverBalls.length);
 
   return (
     <section className="glass-card overflow-hidden rounded-3xl shadow-2xl">
