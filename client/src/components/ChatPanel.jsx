@@ -102,10 +102,14 @@ export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth })
                 initial={{ opacity: 0, y: 12, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.16, ease: 'easeOut' }}
-                className="rounded-2xl border border-white/[0.06] bg-[#1A1D21]/90 px-3.5 py-2 text-xs leading-relaxed shadow-md sm:text-sm"
+                className="w-fit max-w-[85%] rounded-2xl border border-white/[0.06] bg-[#1A1D21]/90 px-3.5 py-2 shadow-md"
               >
-                <span className="font-semibold text-[#4ADE80]">{m.userName} </span>
-                <span className="text-zinc-200">{m.text}</span>
+                <p className="text-xs leading-relaxed text-zinc-100 sm:text-sm">
+                  {m.text}
+                </p>
+                <p className="mt-0.5 text-[10px] font-medium text-[#4ADE80]/85">
+                  {m.userName}
+                </p>
               </motion.div>
             ))}
           </AnimatePresence>
