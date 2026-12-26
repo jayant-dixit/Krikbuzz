@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Mic, Send, Sparkles } from 'lucide-react';
+import { API_URL } from '../config/api.js';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const QUICK_QUESTIONS = [
   'What is the current score?',
   'Who is the top scorer?',

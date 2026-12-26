@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore.js';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_URL } from '../config/api.js';
 
 export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth }) {
   const token = useAuthStore((s) => s.token);

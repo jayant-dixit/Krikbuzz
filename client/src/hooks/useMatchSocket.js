@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useMatchStore } from '../store/useMatchStore.js';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:5000/ws';
+import { API_URL, WS_URL } from '../config/api.js';
 
 export function useMatchSocket(matchId = 'demo') {
   const wsRef = useRef(null);

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore.js';
+import { API_URL } from '../config/api.js';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const BUCKETS = [
   { id: '0-5', label: '0–5 Runs' },
   { id: '6-10', label: '6–10 Runs' },

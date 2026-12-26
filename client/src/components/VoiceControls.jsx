@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useMatchStore } from '../store/useMatchStore.js';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_URL } from '../config/api.js';
 
 export default function VoiceControls() {
   const voiceEnabled = useMatchStore((s) => s.voiceEnabled);
