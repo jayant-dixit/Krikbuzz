@@ -7,12 +7,15 @@ import { WebSocketHub } from './websocket/wsHub.js';
 import { BallSimulator } from './simulator/ballSimulator.js';
 import { getMatchLeaderboard, scoreOverPredictions } from './services/predictionService.js';
 import { enqueueCommentaryJob } from './workers/commentaryWorker.js';
+import { cacheBall, invalidateCache } from './services/cacheService.js';
 
 const app = createApp();
 const server = http.createServer(app);
 const wsHub = new WebSocketHub(server);
 
 const onBallPersisted = async ({ ball, match }) => {
+  await cacheBall(ball.matchId, ball);
+  await invalidateCache('cache:matches:list', `cache:match:${ball.matchId}:meta`);
   await wsHub.broadcastBall({ ball, match });
 
   // Async AI commentary & TTS worker (never blocks scoreboard)
@@ -27,6 +30,7 @@ const onBallPersisted = async ({ ball, match }) => {
     try {
       const scored = await scoreOverPredictions(ball.matchId, ball.innings, ball.overNumber);
       if (scored.scoredCount > 0) {
+        await invalidateCache(`cache:match:${ball.matchId}:leaderboard`);
         const leaderboard = await getMatchLeaderboard(ball.matchId);
         await wsHub.publishEvent(ball.matchId, {
           type: 'leaderboard_update',

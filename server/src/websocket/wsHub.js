@@ -2,6 +2,11 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { prisma } from '../config/prisma.js';
 import { redisPub, redisSub } from '../config/redis.js';
 import { logger } from '../config/logger.js';
+import {
+  getCachedBallsSince,
+  getOrSetCache,
+  warmBallCache,
+} from '../services/cacheService.js';
 
 const REDIS_CHANNEL = 'krikbuzz:match:events';
 const HEARTBEAT_INTERVAL_MS = 30000;
@@ -94,16 +99,24 @@ export class WebSocketHub {
       ws.on('error', cleanup);
 
       try {
-        // 2. Fetch historical balls from PostgreSQL where seq > since
-        const historicalBalls = await prisma.ball.findMany({
-          where: {
-            matchId,
-            seq: { gt: since },
-          },
-          orderBy: { seq: 'asc' },
-        });
+        // 2. Fetch historical balls (Redis ZSET first, PostgreSQL fallback)
+        let historicalBalls = await getCachedBallsSince(matchId, since);
+        if (!historicalBalls) {
+          historicalBalls = await prisma.ball.findMany({
+            where: {
+              matchId,
+              seq: { gt: since },
+            },
+            orderBy: { seq: 'asc' },
+          });
+          if (since === 0 && historicalBalls.length > 0) {
+            await warmBallCache(matchId, historicalBalls);
+          }
+        }
 
-        const match = await prisma.match.findUnique({ where: { id: matchId } });
+        const match = await getOrSetCache(`cache:match:${matchId}:meta`, 3, () =>
+          prisma.match.findUnique({ where: { id: matchId } })
+        );
 
         // 3. Send historical balls in ascending seq order
         for (const ball of historicalBalls) {

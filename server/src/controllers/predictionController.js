@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { getMatchLeaderboard } from '../services/predictionService.js';
+import { getOrSetCache } from '../services/cacheService.js';
 
 export const createPredictionSchema = z.object({
   innings: z.number().int().min(1).max(2),
@@ -73,7 +74,11 @@ export async function getLeaderboard(req, res, next) {
       throw new AppError(`Match "${matchId}" not found`, 404);
     }
 
-    const leaderboard = await getMatchLeaderboard(matchId);
+    const leaderboard = await getOrSetCache(
+      `cache:match:${matchId}:leaderboard`,
+      10,
+      () => getMatchLeaderboard(matchId)
+    );
     res.status(200).json({ leaderboard });
   } catch (err) {
     next(err);

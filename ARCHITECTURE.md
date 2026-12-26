@@ -54,7 +54,10 @@ To guarantee zero missed deliveries and zero duplicates during network drops:
 
 1. **Leader Election**: `SET sim:leader:<matchId> <instanceId> NX PX 10000` ensures only one simulator instance generates balls for a match.
 2. **Pub/Sub**: `krikbuzz:match:events` channel fans out `ball`, `chat`, `leaderboard_update`, and `commentary_ready` events across backend instances.
-3. **Rate Limiting**: `INCR` + `EXPIRE 10` on `ratelimit:chat:<userId>` enforces max 5 chat messages per 10 seconds (HTTP 429).
+3. **High-Throughput Caching (30,000+ Requests)**:
+   - **Redis ZSET Ball Cache** (`cache:match:<id>:balls`, scored by `seq`): Serves `GET /api/matches/:id/balls?since=<seq>` and WebSocket reconnect replay in `O(log N + M)` sub-millisecond time without hitting PostgreSQL.
+   - **Cache-Aside + Singleflight Coalescing**: `cache:matches:list`, `cache:match:<id>:meta`, `cache:match:<id>:leaderboard`, and `cache:match:<id>:chat` coalesce concurrent cache-miss bursts into a single PostgreSQL query to prevent cache stampedes, with immediate invalidation on writes.
+4. **Rate Limiting**: `INCR` + `EXPIRE 10` on `ratelimit:chat:<userId>` enforces max 5 chat messages per 10 seconds (HTTP 429).
 
 ---
 

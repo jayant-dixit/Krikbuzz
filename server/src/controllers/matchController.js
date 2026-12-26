@@ -1,11 +1,18 @@
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
+import {
+  getCachedBallsSince,
+  getOrSetCache,
+  warmBallCache,
+} from '../services/cacheService.js';
 
 export async function listMatches(_req, res, next) {
   try {
-    const matches = await prisma.match.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
+    const matches = await getOrSetCache('cache:matches:list', 5, () =>
+      prisma.match.findMany({
+        orderBy: { createdAt: 'desc' },
+      })
+    );
     res.status(200).json({ matches });
   } catch (err) {
     next(err);
@@ -22,18 +29,26 @@ export async function getMatchBalls(req, res, next) {
       throw new AppError('Query parameter "since" must be a non-negative integer', 400);
     }
 
-    const match = await prisma.match.findUnique({ where: { id } });
+    const match = await getOrSetCache(`cache:match:${id}:meta`, 3, () =>
+      prisma.match.findUnique({ where: { id } })
+    );
     if (!match) {
       throw new AppError(`Match "${id}" not found`, 404);
     }
 
-    const balls = await prisma.ball.findMany({
-      where: {
-        matchId: id,
-        seq: { gt: since },
-      },
-      orderBy: { seq: 'asc' },
-    });
+    let balls = await getCachedBallsSince(id, since);
+    if (!balls) {
+      balls = await prisma.ball.findMany({
+        where: {
+          matchId: id,
+          seq: { gt: since },
+        },
+        orderBy: { seq: 'asc' },
+      });
+      if (since === 0 && balls.length > 0) {
+        await warmBallCache(id, balls);
+      }
+    }
 
     res.status(200).json({ balls });
   } catch (err) {

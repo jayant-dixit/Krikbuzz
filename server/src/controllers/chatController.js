@@ -3,6 +3,7 @@ import { prisma } from '../config/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { checkRateLimit } from '../services/rateLimitService.js';
 import { moderateChatMessage } from '../services/moderationService.js';
+import { getOrSetCache, invalidateCache } from '../services/cacheService.js';
 
 export const createChatSchema = z.object({
   text: z.string().trim().min(1, 'Message cannot be empty').max(400),
@@ -11,28 +12,30 @@ export const createChatSchema = z.object({
 export async function listChatMessages(req, res, next) {
   try {
     const { id: matchId } = req.params;
-    const messages = await prisma.chatMessage.findMany({
-      where: {
-        matchId,
-        moderationStatus: 'APPROVED',
-      },
-      include: {
-        user: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
+    const formatted = await getOrSetCache(`cache:match:${matchId}:chat`, 5, async () => {
+      const messages = await prisma.chatMessage.findMany({
+        where: {
+          matchId,
+          moderationStatus: 'APPROVED',
+        },
+        include: {
+          user: { select: { id: true, name: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      });
 
-    res.status(200).json({
-      messages: messages.reverse().map((m) => ({
+      return messages.reverse().map((m) => ({
         id: m.id,
         matchId: m.matchId,
         userId: m.userId,
         userName: m.user.name,
         text: m.text,
         createdAt: m.createdAt,
-      })),
+      }));
     });
+
+    res.status(200).json({ messages: formatted });
   } catch (err) {
     next(err);
   }
@@ -86,6 +89,8 @@ export async function postChatMessage(req, res, next) {
       text: saved.text,
       createdAt: saved.createdAt,
     };
+
+    await invalidateCache(`cache:match:${matchId}:chat`);
 
     const wsHub = req.app.get('wsHub');
     if (wsHub) {
