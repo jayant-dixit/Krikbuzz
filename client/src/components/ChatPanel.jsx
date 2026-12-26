@@ -12,6 +12,15 @@ const REACTIONS = [
   { id: 'heartbreak', emoji: '💔', label: 'Heartbreak' },
 ];
 
+function getInitials(name = 'Fan') {
+  return name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth }) {
   const token = useAuthStore((s) => s.token);
   const reactionCounts = useMatchStore((s) => s.reactionCounts);
@@ -102,14 +111,22 @@ export default function ChatPanel({ matchId = 'demo', messages, onRequireAuth })
                 initial={{ opacity: 0, y: 12, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.16, ease: 'easeOut' }}
-                className="w-fit max-w-[85%] rounded-2xl border border-white/[0.06] bg-[#1A1D21]/90 px-3.5 py-2 shadow-md"
+                className="flex w-fit max-w-[90%] items-end gap-2"
               >
-                <p className="text-xs leading-relaxed text-zinc-100 sm:text-sm">
-                  {m.text}
-                </p>
-                <p className="mt-0.5 text-[10px] font-medium text-[#4ADE80]/85">
-                  {m.userName}
-                </p>
+                <div
+                  title={m.userName}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#22C55E]/30 bg-[#22C55E]/15 text-[10px] font-bold text-[#4ADE80]"
+                >
+                  {getInitials(m.userName)}
+                </div>
+                <div className="rounded-2xl border border-white/[0.06] bg-[#1A1D21]/90 px-3.5 py-2 shadow-md">
+                  <p className="text-xs leading-relaxed text-zinc-100 sm:text-sm">
+                    {m.text}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-medium text-[#4ADE80]/85">
+                    {m.userName}
+                  </p>
+                </div>
               </motion.div>
             ))}
           </AnimatePresence>
