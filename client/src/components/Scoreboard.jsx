@@ -53,9 +53,9 @@ export default function Scoreboard({ match, balls, connectionStatus, lastSeq }) 
   const emptySlotsCount = Math.max(0, 6 - legalCount);
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-white/[0.06] bg-[#1A1D21] shadow-2xl">
-      {/* Compact Atmospheric Turf Header */}
-      <div className="relative h-16 overflow-hidden bg-gradient-to-b from-[#2A3F1D] via-[#1B2B14] to-[#1A1D21] px-4 pt-3 sm:h-20 sm:px-5">
+    <section className="glass-card overflow-hidden rounded-3xl shadow-2xl">
+      {/* Translucent Atmospheric Turf Header */}
+      <div className="relative h-16 overflow-hidden bg-gradient-to-b from-[#2A3F1D]/55 via-[#1B2B14]/30 to-transparent px-4 pt-3 sm:h-20 sm:px-5">
         <div
           className="pointer-events-none absolute inset-0 opacity-25"
           style={{

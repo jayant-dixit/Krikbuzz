@@ -39,17 +39,23 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#0E1012] pb-24 text-[#F3F4F6] lg:pb-10">
-      {/* Subtle ambient glow so glassmorphism cards have depth */}
+      {/* Falling horizon light shade from top to mid-scoreboard */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
       >
-        <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-emerald-500/[0.08] blur-[120px]" />
+        <div
+          className="absolute inset-x-0 top-0 h-[360px]"
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 65% at 50% -10%, rgba(52, 211, 153, 0.26), rgba(16, 185, 129, 0.09) 48%, transparent 82%)',
+          }}
+        />
         <div className="absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-sky-500/[0.06] blur-[120px]" />
       </div>
 
-      {/* Top App Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0E1012]/90 backdrop-blur-md">
+      {/* Transparent Top App Bar */}
+      <header className="relative z-30 bg-transparent">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22C55E]/15 text-[#4ADE80]">
