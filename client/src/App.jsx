@@ -39,16 +39,27 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#0E1012] pb-24 text-[#F3F4F6] lg:pb-10">
-      {/* Falling horizon light shade from top to mid-scoreboard */}
+      {/* Falling horizon light + angled stadium rays from top */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
       >
         <div
-          className="absolute inset-x-0 top-0 h-[360px]"
+          className="absolute inset-x-0 top-0 h-[380px]"
           style={{
             background:
-              'radial-gradient(ellipse 85% 65% at 50% -10%, rgba(52, 211, 153, 0.26), rgba(16, 185, 129, 0.09) 48%, transparent 82%)',
+              'radial-gradient(ellipse 85% 65% at 50% -10%, rgba(52, 211, 153, 0.24), rgba(16, 185, 129, 0.08) 48%, transparent 82%)',
+          }}
+        />
+        {/* Falling light rays */}
+        <div
+          className="absolute -top-24 left-1/2 h-[460px] w-[140%] -translate-x-1/2 opacity-55"
+          style={{
+            background:
+              'repeating-conic-gradient(from 165deg at 50% 0%, rgba(110, 231, 183, 0.14) 0deg 4deg, transparent 4deg 14deg)',
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 55%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 55%, transparent 100%)',
           }}
         />
         <div className="absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-sky-500/[0.06] blur-[120px]" />
