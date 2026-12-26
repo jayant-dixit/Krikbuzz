@@ -31,34 +31,36 @@ export default function BallFeed({ balls }) {
           Waiting for live deliveries from the simulator...
         </div>
       ) : (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={latestBall.seq}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className="relative z-10 flex items-start gap-3.5 rounded-xl border border-emerald-200/10 bg-[#0F1413] p-4"
-          >
-            <span
-              className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold tabular-nums ${badge.tone}`}
+        <div className="relative z-10 overflow-hidden rounded-xl">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={latestBall.seq}
+              initial={{ opacity: 0, x: 36 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -36 }}
+              transition={{ duration: 0.28, ease: 'easeOut' }}
+              className="flex items-start gap-3.5 rounded-xl border border-emerald-200/10 bg-[#0F1413] p-4"
             >
-              {badge.label}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-400">
-                <span className="font-semibold text-zinc-200">
-                  {latestBall.bowler} to {latestBall.batter}
-                </span>
-                <span>•</span>
-                <span>Innings {latestBall.innings}</span>
+              <span
+                className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold tabular-nums ${badge.tone}`}
+              >
+                {badge.label}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-400">
+                  <span className="font-semibold text-zinc-200">
+                    {latestBall.bowler} to {latestBall.batter}
+                  </span>
+                  <span>•</span>
+                  <span>Innings {latestBall.innings}</span>
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-100">
+                  {displayCommentary}
+                </p>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-100">
-                {displayCommentary}
-              </p>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       )}
     </section>
   );
