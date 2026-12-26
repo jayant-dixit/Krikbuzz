@@ -11,9 +11,9 @@ function BatBadge({ swingKey }) {
       animate={{ rotate: [0, -38, 22, 0] }}
       transition={{ delay: 1.15, duration: 0.55, ease: 'easeInOut' }}
       title="Batting"
-      className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[#1A1D21] shadow-lg"
+      className="absolute -bottom-1.5 -right-1.5 flex items-center justify-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
     >
-      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
         <path
           d="M17.5 3.5L20.5 6.5L10.5 16.5L7.5 13.5L17.5 3.5Z"
           fill="#EAB308"
@@ -30,9 +30,9 @@ function BallBadge() {
   return (
     <span
       title="Bowling"
-      className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[#1A1D21] shadow-lg"
+      className="absolute -bottom-1 -right-1 flex items-center justify-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
     >
-      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
         <circle cx="12" cy="12" r="9" fill="#DC2626" stroke="#FCA5A5" strokeWidth="1.5" />
         <path d="M7 7C10 11 10 13 7 17M17 7C14 11 14 13 17 17" stroke="#FFFFFF" strokeWidth="1.3" fill="none" />
       </svg>
