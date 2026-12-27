@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mic, Send, Sparkles } from 'lucide-react';
+import { Mic, Send, Sparkles, Volume2 } from 'lucide-react';
 import { API_URL } from '../config/api.js';
 
 const QUICK_QUESTIONS = [
@@ -126,8 +126,21 @@ export default function AskMatchPanel({ matchId = 'demo' }) {
         <p className="mt-3 rounded-xl bg-[#DC2626]/15 px-3 py-2 text-xs text-rose-300">{error}</p>
       )}
       {answer && !loading && (
-        <div className="mt-3 rounded-xl border border-[#22C55E]/25 bg-[#22C55E]/10 p-3.5 text-xs leading-relaxed text-zinc-100 sm:text-sm">
-          {answer}
+        <div className="mt-3 flex items-start justify-between gap-2 rounded-xl border border-[#22C55E]/25 bg-[#22C55E]/10 p-3.5 text-xs leading-relaxed text-zinc-100 sm:text-sm">
+          <span>{answer}</span>
+          {'speechSynthesis' in window && (
+            <button
+              type="button"
+              aria-label="Speak answer"
+              onClick={() => {
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
+              }}
+              className="shrink-0 rounded-full p-1 text-[#4ADE80] hover:bg-[#22C55E]/20"
+            >
+              <Volume2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
       )}
     </section>

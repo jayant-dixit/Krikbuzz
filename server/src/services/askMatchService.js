@@ -102,3 +102,35 @@ export async function answerMatchQuestion(matchId, question) {
   const aiFormatted = await formatGroundedAnswer({ question, facts });
   return aiFormatted || deterministicAnswer;
 }
+
+/**
+ * G2: Generate 3 grounded innings highlights from stored Ball data when an innings ends.
+ */
+export async function generateInningsHighlights(matchId, innings) {
+  const balls = await prisma.ball.findMany({
+    where: { matchId, innings },
+    orderBy: { seq: 'asc' },
+  });
+
+  if (balls.length === 0) return [];
+
+  const totalRuns = balls.reduce((s, b) => s + b.runs + b.extras, 0);
+  const wickets = balls.filter((b) => b.wicket).length;
+  const sixes = balls.filter((b) => b.runs === 6).length;
+  const fours = balls.filter((b) => b.runs === 4).length;
+
+  const batterMap = new Map();
+  for (const b of balls) {
+    batterMap.set(b.batter, (batterMap.get(b.batter) || 0) + b.runs);
+  }
+  let topScorer = { batter: 'N/A', runs: 0 };
+  for (const [batter, runs] of batterMap.entries()) {
+    if (runs > topScorer.runs) topScorer = { batter, runs };
+  }
+
+  return [
+    `Innings ${innings} closed at ${totalRuns}/${wickets} across ${balls.length} deliveries.`,
+    `Top scorer: ${topScorer.batter} with ${topScorer.runs} runs.`,
+    `Boundary count: ${fours} fours and ${sixes} sixes.`,
+  ];
+}

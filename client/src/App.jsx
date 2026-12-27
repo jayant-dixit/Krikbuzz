@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, MessageSquare, Radio, Sparkles, Target, Trophy, User } from 'lucide-react';
+import { Bell, LogOut, MessageSquare, Radio, Sparkles, Target, Trophy, User } from 'lucide-react';
 import { useMatchSocket } from './hooks/useMatchSocket.js';
 import { useMatchStore } from './store/useMatchStore.js';
 import { useAuthStore } from './store/useAuthStore.js';
@@ -33,9 +33,24 @@ export default function App() {
   const leaderboard = useMatchStore((s) => s.leaderboard);
   const lastSeq = useMatchStore((s) => s.lastSeq);
   const connectionStatus = useMatchStore((s) => s.connectionStatus);
+  const wicketAlertsEnabled = useMatchStore((s) => s.wicketAlertsEnabled);
+  const setWicketAlertsEnabled = useMatchStore((s) => s.setWicketAlertsEnabled);
+  const inningsSummary = useMatchStore((s) => s.inningsSummary);
 
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+
+  async function toggleWicketAlerts() {
+    if (!('Notification' in window)) return;
+    if (wicketAlertsEnabled) {
+      setWicketAlertsEnabled(false);
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      setWicketAlertsEnabled(true);
+    }
+  }
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#0E1012] pb-24 text-[#F3F4F6] lg:pb-10">
@@ -83,6 +98,20 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleWicketAlerts}
+              aria-pressed={wicketAlertsEnabled}
+              aria-label="Toggle wicket alerts"
+              title="Wicket Push Alerts"
+              className={`rounded-full p-1.5 transition ${
+                wicketAlertsEnabled
+                  ? 'bg-[#22C55E] text-[#0B120E]'
+                  : 'border border-white/[0.08] bg-[#1A1D21] text-zinc-300 hover:text-white'
+              }`}
+            >
+              <Bell className="h-3.5 w-3.5" />
+            </button>
             <VoiceControls />
             {user ? (
               <div className="flex items-center gap-1.5">
@@ -123,6 +152,19 @@ export default function App() {
         </div>
 
         <AdminControls matchId="demo" />
+
+        {inningsSummary && (
+          <section className="glass-card rounded-2xl border-[#22C55E]/30 p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#4ADE80]">
+              Innings {inningsSummary.innings} AI Highlights
+            </h3>
+            <ul className="mt-2 space-y-1 text-xs text-zinc-200">
+              {inningsSummary.highlights.map((h, i) => (
+                <li key={i}>• {h}</li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Desktop 2-column sports dashboard */}
         <div className="hidden grid-cols-12 gap-5 lg:grid">

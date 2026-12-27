@@ -3,7 +3,10 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/config/prisma.js';
 import { enqueueCommentaryJob } from '../src/workers/commentaryWorker.js';
-import { INSUFFICIENT_DATA_MESSAGE } from '../src/services/askMatchService.js';
+import {
+  generateInningsHighlights,
+  INSUFFICIENT_DATA_MESSAGE,
+} from '../src/services/askMatchService.js';
 
 const app = createApp();
 
@@ -130,5 +133,13 @@ describe('Day 4 AI Commentary & Ask the Match', () => {
       .send({ question: 'Who is the top scorer?' });
     expect(noData.status).toBe(200);
     expect(noData.body.answer).toBe(INSUFFICIENT_DATA_MESSAGE);
+  });
+
+  it('generates 3 grounded innings highlights from stored balls (G2)', async () => {
+    const highlights = await generateInningsHighlights(testMatchId, 1);
+    expect(highlights).toHaveLength(3);
+    expect(highlights[0]).toContain('18/1');
+    expect(highlights[1]).toContain('V. Kohli');
+    expect(highlights[2]).toContain('2 fours and 1 sixes');
   });
 });

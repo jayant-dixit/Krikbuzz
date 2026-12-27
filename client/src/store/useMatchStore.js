@@ -18,27 +18,51 @@ function saveStoredSeq(matchId, seq) {
   }
 }
 
+function getOfflineMatch(matchId) {
+  try {
+    const raw = localStorage.getItem(`krikbuzz_offline_match_${matchId}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveOfflineMatch(matchId, match) {
+  if (!match) return;
+  try {
+    localStorage.setItem(`krikbuzz_offline_match_${matchId}`, JSON.stringify(match));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export const useMatchStore = create((set) => ({
-  match: null,
+  match: getOfflineMatch('demo'),
   balls: [],
   chatMessages: [],
   reactionCounts: { cheers: 0, popcorn: 0, poppers: 0, heartbreak: 0 },
   lastReactionEvent: null,
   leaderboard: [],
   commentaries: {},
+  inningsSummary: null,
   voiceEnabled: false,
+  wicketAlertsEnabled: false,
   commentaryLanguage: 'en',
   lastSeq: 0,
   connectionStatus: 'disconnected',
   latestHighlight: null,
 
   clearHighlight: () => set({ latestHighlight: null }),
+  setWicketAlertsEnabled: (wicketAlertsEnabled) => set({ wicketAlertsEnabled }),
+  setInningsSummary: (inningsSummary) => set({ inningsSummary }),
 
-  initMatch: (matchId, matchData) =>
+  initMatch: (matchId, matchData) => {
+    saveOfflineMatch(matchId, matchData);
     set({
       match: matchData,
       lastSeq: getStoredSeq(matchId),
-    }),
+    });
+  },
 
   setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
 
@@ -90,6 +114,14 @@ export const useMatchStore = create((set) => ({
 
       const shouldHighlight =
         !event.replayed && (ball.wicket || ball.runs === 6);
+
+      if (!event.replayed && ball.wicket && state.wicketAlertsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification('WICKET! Krikbuzz Live', {
+          body: `${ball.batter} dismissed by ${ball.bowler} (${match?.totalRuns ?? ''}/${match?.wickets ?? ''})`,
+        });
+      }
+
+      if (match) saveOfflineMatch(matchId, match);
 
       return {
         match: match || state.match,

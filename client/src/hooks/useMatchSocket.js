@@ -19,6 +19,7 @@ export function useMatchSocket(matchId = 'demo') {
   const setReactionCounts = useMatchStore((s) => s.setReactionCounts);
   const applyReactionEvent = useMatchStore((s) => s.applyReactionEvent);
   const applyCommentaryReady = useMatchStore((s) => s.applyCommentaryReady);
+  const setInningsSummary = useMatchStore((s) => s.setInningsSummary);
 
   useEffect(() => {
     unmountedRef.current = false;
@@ -97,6 +98,8 @@ export function useMatchSocket(matchId = 'demo') {
             applyReactionEvent(event.reaction, event.counts);
           } else if (event.type === 'commentary_ready') {
             applyCommentaryReady(event);
+          } else if (event.type === 'innings_summary') {
+            setInningsSummary(event);
           }
         } catch {
           // Ignore malformed frames
@@ -137,5 +140,6 @@ export function useMatchSocket(matchId = 'demo') {
     setReactionCounts,
     applyReactionEvent,
     applyCommentaryReady,
+    setInningsSummary,
   ]);
 }

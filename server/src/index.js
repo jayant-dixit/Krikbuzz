@@ -8,6 +8,8 @@ import { BallSimulator } from './simulator/ballSimulator.js';
 import { getMatchLeaderboard, scoreOverPredictions } from './services/predictionService.js';
 import { enqueueCommentaryJob } from './workers/commentaryWorker.js';
 import { cacheBall, invalidateCache } from './services/cacheService.js';
+import { generateInningsHighlights } from './services/askMatchService.js';
+import { MAX_OVERS, MAX_WICKETS } from './simulator/cricketEngine.js';
 
 const app = createApp();
 const server = http.createServer(app);
@@ -47,6 +49,22 @@ const onBallPersisted = async ({ ball, match }) => {
         over: ball.overNumber,
         error: err.message,
       });
+    }
+  }
+
+  // G2: Broadcast 3 grounded highlights when an innings ends
+  if (match.legalBalls >= MAX_OVERS * 6 || match.wickets >= MAX_WICKETS) {
+    try {
+      const highlights = await generateInningsHighlights(ball.matchId, ball.innings);
+      if (highlights.length > 0) {
+        await wsHub.publishEvent(ball.matchId, {
+          type: 'innings_summary',
+          innings: ball.innings,
+          highlights,
+        });
+      }
+    } catch (err) {
+      logger.error('Failed to generate innings summary', { error: err.message });
     }
   }
 };

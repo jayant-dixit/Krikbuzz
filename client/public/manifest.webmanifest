@@ -1,0 +1,10 @@
+{
+  "name": "Krikbuzz Live",
+  "short_name": "Krikbuzz",
+  "description": "Every Ball. Every Moment. Live.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E1012",
+  "theme_color": "#22C55E",
+  "icons": []
+}

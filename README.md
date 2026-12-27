@@ -13,7 +13,9 @@ Krikbuzz Live is a mobile-first, AI-powered real-time cricket match centre built
 - **Over Predictions & Live Leaderboard**: Predict `0-5`, `6-10`, or `11+` runs per innings/over, locked when the over begins, scored transactionally (10 pts exact, 3 pts adjacent, 0 pts wrong).
 - **Moderated Fan Chat**: Realtime chat with Redis rate limiting (5 messages / 10 seconds -> HTTP 429) and AI/deterministic moderation (abusive content rejected with HTTP 422 without storing or broadcasting).
 - **AI Text & Voice Commentary**: Asynchronous background worker generates English, Hindi, and Hinglish commentary plus Gemini TTS audio (one shared asset per ball/language), never blocking the scoreboard.
-- **Ask the Match**: PostgreSQL-grounded match Q&A with strict anti-hallucination refusal when data is unavailable, plus browser `SpeechRecognition` voice input.
+- **Ask the Match (Voice + Text)**: PostgreSQL-grounded match Q&A with strict anti-hallucination refusal when data is unavailable, plus browser `SpeechRecognition` mic input and `speechSynthesis` voice output.
+- **AI Innings Summary (G2)**: Generates 3 grounded highlights from stored `Ball` rows when an innings ends.
+- **PWA Offline Scorecard & Wicket Push Alerts (Bonus)**: Installable PWA (`manifest.webmanifest` + `sw.js`) with offline scoreboard persistence and browser `Notification` alerts on live wickets.
 - **Admin Match Controls**: Role-gated `POST /api/matches/:id/simulate` endpoint and UI controls.
 
 ---
