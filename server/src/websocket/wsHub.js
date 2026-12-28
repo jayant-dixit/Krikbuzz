@@ -10,7 +10,8 @@ import {
 
 const REDIS_CHANNEL = 'krikbuzz:match:events';
 const HEARTBEAT_INTERVAL_MS = 30000;
-const MAX_BUFFERED_BYTES = 1024 * 1024; // 1 MB slow-client threshold
+const MAX_BUFFERED_BYTES = 8 * 1024 * 1024; // 8 MB slow-client threshold
+const REPLAY_PAUSE_BYTES = 256 * 1024; // Yield event loop during large replays
 
 export class WebSocketHub {
   constructor(server) {
@@ -118,18 +119,30 @@ export class WebSocketHub {
           prisma.match.findUnique({ where: { id: matchId } })
         );
 
-        // 3. Send historical balls in ascending seq order
-        for (const ball of historicalBalls) {
+        // 3. Send historical balls in ascending seq order with backpressure yielding
+        for (let i = 0; i < historicalBalls.length; i += 1) {
+          const ball = historicalBalls[i];
           if (ws.readyState !== WebSocket.OPEN) break;
+
+          // Yield briefly so TCP socket can flush during large historical replays
+          if (ws.bufferedAmount > REPLAY_PAUSE_BYTES) {
+            await new Promise((r) => setTimeout(r, 25));
+          }
+
           if (ball.seq > clientState.lastSentSeq) {
-            this.sendJson(clientState, {
-              type: 'ball',
-              seq: ball.seq,
-              matchId,
-              ball,
-              match,
-              replayed: true,
-            });
+            const isLastHistorical = i === historicalBalls.length - 1;
+            this.sendJson(
+              clientState,
+              {
+                type: 'ball',
+                seq: ball.seq,
+                matchId,
+                ball,
+                ...(isLastHistorical ? { match } : {}),
+                replayed: true,
+              },
+              { isReplay: true }
+            );
             clientState.lastSentSeq = ball.seq;
           }
         }
@@ -172,12 +185,12 @@ export class WebSocketHub {
     });
   }
 
-  sendJson(clientState, payload) {
+  sendJson(clientState, payload, { isReplay = false } = {}) {
     const { ws } = clientState;
     if (ws.readyState !== WebSocket.OPEN) return;
 
-    // Slow-client protection
-    if (ws.bufferedAmount > MAX_BUFFERED_BYTES) {
+    // Slow-client protection for live traffic (never kill a client mid-replay)
+    if (!isReplay && ws.bufferedAmount > MAX_BUFFERED_BYTES) {
       logger.warn('Terminating slow WebSocket client', {
         matchId: clientState.matchId,
         bufferedAmount: ws.bufferedAmount,
